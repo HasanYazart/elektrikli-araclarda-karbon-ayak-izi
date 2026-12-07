@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f9f9f6">
+  <meta name="description" content="Elektrikli bir otomobilin hammaddeden geri kazanıma uzanan çevresel etkilerini ve kararlarının karbon ayak izini nasıl değiştirdiğini keşfet.">
+  <title>Araç simülatörü · Karbon Döngüsü</title>
+  <link rel="stylesheet" href="studio.css">
+  <script src="cycle-model.js" defer></script>
+  <script src="vehicle-model.js" defer></script>
+  <script src="vendor/three/three.min.js" defer></script>
+  <script src="car-mesh.js" defer></script>
+  <script src="car-viewer.js" defer></script>
+  <script src="impact-guide.js" defer></script>
+  <script src="studio.js" defer></script>
+  <link rel="stylesheet" href="sources.css">
+  <script src="evidence.js" defer></script>
+</head>
+<body>
+  <a href="#simulator" class="skip">Simülatöre geç</a>
+  <header class="mast"><div class="wrap mast-inner">
+    <a class="brand" href="index.html"><i class="loop" aria-hidden="true"></i>Karbon Döngüsü</a>
+    <nav aria-label="Ana menü"><a href="index.html" aria-current="page">Simülatör</a><a href="laboratuvar.html">Karşılaştırma</a><a href="#kaynaklar">Kaynaklar</a></nav>
+  </div></header>
+  <main class="wrap" id="simulator">
+    <div class="intro">
+      <h1>Bir otomobilin <em>karbon ayak izi.</em></h1>
+      <p>3B aracı döndür, parçalarına dokun ve hammaddeden geri kazanıma kadar çevreye etkisini keşfet.</p>
+    </div>
+    <noscript><p>Parçaları seçmek ve ayarları değiştirmek için JavaScript’i etkinleştir.</p></noscript>
+    <section class="workbench" aria-label="Etkileşimli araç simülatörü">
+      <div class="vehicle-column">
+        <div class="scene has-model" id="scene">
+          <div class="scene-heading"><div><h2>Elektrikli otomobil</h2><span id="vehicle-spec">60 kWh · 200.000 km ömür</span></div><button id="hood-toggle" type="button" aria-pressed="false" hidden>Kaputu aç</button></div>
+          <div class="image-area" id="image-area">
+            <canvas id="vehicle-canvas" tabindex="0" aria-label="Döndürülebilir üç boyutlu elektrikli otomobil" aria-describedby="viewer-help" hidden></canvas>
+            <span id="drag-hint" hidden aria-hidden="true">Sürükle · Parçaya tıkla</span>
+            <p class="fallback-note" id="fallback-note" role="status" hidden>3B model bu tarayıcıda açılamadı. Aşağıdaki parça düğmeleriyle hesap ve açıklamaları inceleyebilirsin.</p>
+          </div>
+          <div class="viewer-tools" id="viewer-tools" hidden>
+            <div class="tool-line">
+              <button id="view-options-toggle" type="button" aria-expanded="false" aria-controls="view-options">Görünüm ayarları <span aria-hidden="true">⌄</span></button>
+              <div class="zoom-tools" role="group" aria-label="Kamera denetimleri">
+                <button type="button" data-camera="out" aria-label="Uzaklaştır" title="Uzaklaştır">−</button>
+                <button type="button" data-camera="in" aria-label="Yakınlaştır" title="Yakınlaştır">+</button>
+                <button type="button" data-camera="home" title="Başlangıç açısına dön">İlk açı</button>
+              </div>
+            </div>
+            <div id="view-options" hidden>
+              <div class="option-row"><span>Gövde rengi</span><div class="paint-list" role="group" aria-label="Gövde rengi">
+                <button type="button" data-paint="#284b69" aria-label="Gece mavisi" title="Gece mavisi" aria-pressed="true"></button>
+                <button type="button" data-paint="#b9c3c5" aria-label="Gümüş" title="Gümüş" aria-pressed="false"></button>
+                <button type="button" data-paint="#224f48" aria-label="Petrol yeşili" title="Petrol yeşili" aria-pressed="false"></button>
+                <button type="button" data-paint="#944739" aria-label="Bakır kırmızısı" title="Bakır kırmızısı" aria-pressed="false"></button>
+              </div></div>
+              <div class="option-row"><button type="button" id="cutaway" aria-pressed="false">İç yapıyı göster</button>
+              <div class="turn-tools"><button type="button" data-camera="left" aria-label="Aracı sola döndür" title="Sola döndür">↶</button><button type="button" data-camera="right" aria-label="Aracı sağa döndür" title="Sağa döndür">↷</button></div></div>
+              <p id="viewer-help">Döndürmek için sürükle. İki parmakla yakınlaştır. Klavyede ok tuşlarıyla döndür, + ve − ile yakınlığı ayarla.</p>
+            </div>
+          </div>
+        </div>
+        <div class="part-strip" role="group" aria-label="Araç veya parça seç">
+          <button data-part="all" type="button" aria-pressed="true">Araç özeti</button>
+          <button data-part="body" type="button" aria-pressed="false">Gövde</button>
+          <button data-part="motor" type="button" aria-pressed="false">Motor</button>
+          <button data-part="battery" type="button" aria-pressed="false">Batarya</button>
+          <button data-part="cabin" type="button" aria-pressed="false">Kabin</button>
+          <button data-part="wheels" type="button" aria-pressed="false">Tekerlekler</button>
+          <button data-part="charge" type="button" aria-pressed="false">Şarj girişi</button>
+        </div>
+      </div>
+      <div class="console">
+        <div class="readout">
+          <div class="readout-head"><span class="small-label">Aracın ömür boyu toplamı</span><button type="button" id="reset" title="Karbon hesabını başlangıca döndür" aria-label="Karbon hesabını başlangıca döndür" disabled><span aria-hidden="true">↺</span> Sıfırla</button></div>
+          <p class="main-number"><strong id="total">28,99</strong> <span>t CO₂e</span></p>
+          <p id="difference">Başlangıç senaryosu</p>
+        </div>
+        <div class="console-body">
+          <div id="overview">
+            <h2>En büyük etki nerede?</h2>
+            <div id="distribution"></div>
+            <p class="insight" id="largest-note"></p>
+            <a class="actions-link" href="#yasam-dongusu">Yaşam döngüsünü incele <span aria-hidden="true">↓</span></a>
+          </div>
+          <div id="control" hidden>
+            <h2 id="part-title"></h2>
+            <p class="part-result" id="part-result"></p>
+            <div id="part-adjustment">
+              <div class="adjust-heading"><label for="adjust" id="adjust-label"></label><output id="value" for="adjust"></output></div>
+              <input id="adjust" type="range">
+              <div class="range-limits" aria-hidden="true"><span id="minimum"></span><span id="maximum"></span></div>
+            </div>
+            <p class="effect" id="performance"></p>
+            <a class="actions-link" href="#part-story">Parçanın yaşam döngüsü <span aria-hidden="true">↓</span></a>
+          </div>
+        </div>
+      </div>
+    </section>
+    <div id="announcement" class="visually-hidden" role="status" aria-live="polite"></div>
+    <section class="impact" id="yasam-dongusu" aria-labelledby="impact-heading">
+      <div class="impact-heading"><h2 id="impact-heading">Yaşam döngüsü</h2><p>Bir aşama seçip emisyonun kaynağını, doğaya etkisini ve hangi kararlarla azaltılabileceğini gör.</p></div>
+      <div id="impact-stages" role="group" aria-label="Yaşam döngüsü aşaması"></div>
+      <div class="impact-panel" id="impact-panel">
+        <div class="impact-explanation"><h3 id="impact-title"></h3><p id="impact-cause"></p>
+          <h4>Doğaya etkisi</h4><p id="impact-environment"></p>
+          <h4>Nasıl azaltılır?</h4><p id="impact-action"></p>
+          <a id="impact-source" rel="noopener" target="_blank"></a></div>
+        <div class="impact-scenario"><div class="impact-results"><div><span class="small-label">Bu aşama</span><strong id="impact-emission"></strong></div><div><span class="small-label">Araç toplamı</span><strong id="impact-total"></strong></div></div>
+          <p id="impact-delta" class="impact-delta" aria-live="polite"></p>
+          <div id="impact-controls"></div></div>
+      </div>
+      <p class="scope-note">CO₂e, iklim etkisini gösterir. Su kullanımı, hava kirliliği, atık ve habitat baskısını her aşamada ayrıca açıklıyoruz.</p>
+    </section>
+    <section class="story" id="part-story" aria-labelledby="story-heading" hidden>
+      <div class="story-head"><div><p id="story-subject" class="small-label">Tüm araç</p><h2 id="story-heading">Hammaddeden geri kazanıma</h2></div><a href="#yontem">Hesap nasıl yapıldı? <span aria-hidden="true">↓</span></a></div>
+      <div id="stage-list"></div>
+    </section>
+    <details id="yontem" class="method"><summary>Hesap yöntemi ve varsayımlar <span aria-hidden="true">+</span></summary>
+      <div class="method-content"><p>CO₂e, farklı sera gazlarının etkisini karbondioksit cinsinden ifade eder. Bu eğitim örneği, 200.000 km kullanılan tek bir elektrikli aracı izler. Aynı sürüş koşulları ve araç ömrüyle karşılaştırma yapabilirsin.</p>
+      <p><strong>Motor.</strong> Örnek envanterde 35 kg elektrik çeliği, 8 kg bakır ve 10 kg alüminyum kullanılır. Örnek üretim katsayıları sırasıyla 2, 4 ve 6 kg CO₂e/kg, motor fabrikasının elektrik tüketimi 40 kWh’tir. Çekiş için 14,4 kWh/100 km mekanik iş ve yardımcı donanım için 2 kWh/100 km elektrik varsayılır. Motor kaybı, çekiş için kullanılan elektrikten elde edilen mekanik iş çıkarılarak bulunur. <a href="https://doi.org/10.1007/s11367-017-1309-8">Motorun üretim süreçleri üzerine çalışma</a></p>
+      <p><strong>Tampon.</strong> Örnek parça 5 kg polipropilen dış kaplamadır. Yeni ve geri dönüştürülmüş granül için sırasıyla 2 ve 0,7 kg CO₂e/kg, kalıplama için 3 kWh elektrik varsayılır. Karşılaştırma boyunca parçanın kütlesi ve işlevi sabittir. <a href="https://doi.org/10.1016/j.polymdegradstab.2024.111024">Geri kazanılan tamponların malzeme özellikleri</a></p>
+      <p><strong>Batarya ve elektrik.</strong> Örnek batarya üretim katsayısı başlangıçta 60 kg CO₂e/kWh, şarj verimi %90’dır. Kapasite, kullanılabilir enerjiye eşit kabul edilir. Menzil tam dolu bataryayla, sabit tüketimle hesaplanır. Şarj için Türkiye’nin 2023 dağıtım hattı tüketim faktörü olan 0,469 kg CO₂e/kWh başlangıç değeridir. Örnek motor fabrikası ve tampon kalıplama hesabı bu faktörü sabit kullanır. <a href="#kaynaklar">Elektrik ve batarya kaynakları</a></p>
+      <p><strong>3B model.</strong> Araç ve parçalar örnek olarak çizildi. Bataryadaki modüller kapasite değişimini görselleştirir. Boya rengi, kamera ve iç yapı görünümü yalnızca görüntüyü değiştirir.</p>
+      <p><strong>Ortak işlemler.</strong> Motor ve tampon, gövde ve parça üretim toplamının içindedir. Montaj, teslimat, bakım ve söküm araç düzeyinde hesaplanır. Motor kaybına karşılık gelen şarjın emisyonu elektrik toplamına dahildir. Ömür sonunda toplama ve işleme yükü sayılır. Örnek parça envanterleri seçili bir üreticinin ölçümü değildir.</p>
+      <a class="detail-link" href="ayrintili-hesap.html">Ayrıntılı hesap ve CSV çıktısı <span aria-hidden="true">→</span></a></div>
+    </details>
+    <section id="kaynaklar" class="sources-panel" aria-label="Kaynaklar">
+      <noscript><p>Kaynak listesini görmek için JavaScript etkin olmalı.</p></noscript>
+    </section>
+  </main>
+  <footer class="wrap footer"><a class="brand" href="index.html"><i class="loop" aria-hidden="true"></i>Karbon Döngüsü</a><a href="laboratuvar.html">Senaryoları karşılaştır <span aria-hidden="true">↗</span></a></footer>
+</body>
+</html>

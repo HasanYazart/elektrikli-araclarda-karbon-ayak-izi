@@ -1,0 +1,66 @@
+:root {
+  --canvas: var(--paper);
+  --field: #f4f6f2;
+  --wash: #e9efe7;
+  --faint: #52645a;
+  --accent: #176247;
+  --accent-dark: #124b37;
+  --series-ev: #197457;
+  --series-ice: #aa572d;
+  --chart-grid: #dbe3db;
+  --chart-marker: #7f9185;
+  --data-font: var(--numeric);
+}
+.lab-main { padding-top: 0; }
+.comparison-board { display: grid; grid-template-columns: minmax(250px, .78fr) minmax(0, 1.65fr); border: 1px solid var(--line); border-radius: 12px; overflow: clip; background: #fff; }
+.compare-overview { padding: clamp(18px, 2.8vw, 38px); background: #123e31; color: white; }
+.compare-lead h2, .compare-chart h2 { font-size: clamp(1.15rem, 1.6vw, 1.5rem); font-weight: 620; letter-spacing: -.025em; }
+.compare-lead p { margin-top: 8px; color: #e0ebe4; font-size: .95rem; }
+.compare-overview .lab-metrics { grid-template-columns: 1fr; background: transparent; border: 0; border-radius: 0; margin: 21px 0 0; }
+.compare-overview .lab-stat { background: transparent; padding: 16px 0 15px; border: 0; border-top: 1px solid #ffffff42; }
+.compare-overview .lab-stat > span { color: #e3eee7; font-size: .87rem; }
+.compare-overview .lab-stat strong { color: #fff; font-size: clamp(1.7rem, 2.75vw, 2.95rem); font-weight: 550; }
+.compare-overview .lab-stat small { color: #d6e5dd; font-size: .82rem; }
+.compare-chart { min-width: 0; padding: clamp(18px, 2.7vw, 36px); }
+.compare-chart-heading { display: flex; justify-content: space-between; align-items: start; gap: 10px 20px; margin-bottom: 19px; }
+.compare-chart-heading p { margin-top: 7px; font-size: .87rem; color: var(--muted); }
+.compare-chart-heading .button { flex-shrink: 0; }
+.compare-chart .lab-chart canvas { height: clamp(205px, 20vw, 275px); }
+.compare-chart .crossing-note { padding-top: 10px; }
+.comparison-scope { margin-top: 10px; color: var(--muted); font-size: .81rem; }
+.compare-disclosures { margin-top: 30px; border-top: 1px solid #abb9b0; }
+.compare-drawer { border-bottom: 1px solid var(--line); }
+.compare-drawer > summary { display: flex; align-items: center; gap: 12px; padding: 17px 3px; font-size: 1rem; font-weight: 630; }
+.compare-drawer > summary:hover { color: var(--teal); }
+.compare-drawer > .panel { border-color: var(--line); border-radius: 8px; margin: 0 0 14px; }
+.lab-config .switch-row, .lab-config .preset-row { max-width: 420px; }
+.lab-config .fields { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.lab-main .button, .lab-main .field input, .lab-main .field select, .lab-main .unit-input,
+.lab-main .field textarea, .lab-main .switch[aria-pressed="true"] { border-color: var(--line); }
+.lab-main .action-button { border-color: var(--accent); }
+.lab-main .histogram-bars span { background-color: var(--series-ev); }
+.lab-main .unit-tag { color: var(--accent-dark); border-color: var(--line); background-color: var(--wash); }
+.lab-main .notice { border-color: #99b4a2; background-color: var(--wash); }
+.lab-main .switch-row { border-radius: 5px; }
+.lab-main .field input, .lab-main .field select { font-weight: 500; }
+.lab-main .switch { font-weight: 600; }
+@media (max-width: 850px) {
+  .compare-chart-heading { flex-wrap: wrap; }
+  .lab-config .fields { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 710px) {
+  .comparison-board { grid-template-columns: minmax(0, 1fr); border-radius: 9px; }
+  .compare-overview .lab-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-top: 12px; }
+  .compare-overview .lab-stat { padding-bottom: 0; }
+  .compare-overview .lab-stat strong { font-size: clamp(1.32rem, 5.45vw, 1.85rem); }
+  .compare-overview .lab-stat > span, .compare-overview .lab-stat small { font-size: .76rem; }
+  .compare-chart-heading { margin-bottom: 14px; }
+  .compare-chart-heading .button { min-height: 36px; font-size: .8rem; }
+}
+@media print {
+  .mast, .footer, .compare-chart-heading .button { display: none; }
+  .compare-overview { color: #172721; background: #fff; }
+  .compare-overview :is(.lab-stat > span, .lab-stat strong, .lab-stat small, .compare-lead p) { color: #172721; }
+  .lab-main .intro { padding: 0 0 12px; }
+  .lab-main .intro h1 { font-size: 2rem; }
+}

@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f3f5f9">
+  <meta name="description" content="Elektrikli araçların üretimden geri dönüşüme uzanan karbon ayak izini hesaplayın ve senaryoları karşılaştırın.">
+  <title>Hızlı Senaryo Analizi — Karbon Döngüsü</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="model.js" defer></script>
+  <script src="app.js" defer></script>
+  <link rel="stylesheet" href="sources.css">
+  <script src="evidence.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#analiz">Analize geç</a>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true"></span>Karbon Döngüsü</a>
+      <nav aria-label="Sayfalar">
+        <a href="index.html">Yaşam döngüsü</a>
+        <a href="laboratuvar.html">Karşılaştırma</a>
+        <a href="#kaynaklar">Kaynaklar</a>
+      </nav>
+      <button class="button button-export" id="export" type="button"><span class="download-icon" aria-hidden="true"></span>CSV indir</button>
+    </div>
+  </header>
+  <main class="container" id="baslangic">
+    <section class="page-intro quick-intro" aria-labelledby="main-title">
+      <div>
+        <h1 id="main-title">Hızlı <em>senaryo analizi</em></h1>
+        <p>Üretimden geri dönüşüme, her aşamanın toplam emisyona katkısını hesaplayın.</p>
+      </div>
+      <aside class="scope-map">
+        <span class="scope-label">Yaşam döngüsü aşamaları</span>
+        <nav aria-label="İlgili senaryo girdilerine git">
+          <a href="#uretim-ayar"><span aria-hidden="true"></span>Üretim</a>
+          <a href="#kullanim-ayar"><span aria-hidden="true"></span>Kullanım</a>
+          <a href="#omur-sonu-ayar"><span aria-hidden="true"></span>Ömür sonu</a>
+        </nav>
+        <a class="button action-button" href="ayrintili-hesap.html">Tam döngüyü incele</a>
+      </aside>
+    </section>
+
+    <section class="metrics" aria-label="Senaryo özeti">
+      <article class="metric metric-featured">
+        <span class="metric-label">Toplam ayak izi</span>
+        <p class="metric-value" id="total">…</p>
+        <span class="metric-caption" id="life-caption">Araç başına, ömür boyunca</span>
+      </article>
+      <article class="metric">
+        <span class="metric-label">Kilometre başına</span>
+        <p class="metric-value" id="intensity">…</p>
+        <span class="metric-caption">Tüm yaşam döngüsü</span>
+      </article>
+      <article class="metric">
+        <span class="metric-label">Yıllık şarj emisyonu</span>
+        <p class="metric-value" id="annual">…</p>
+        <span class="metric-caption" id="annual-caption">Sayaçtan çekilen elektrik</span>
+      </article>
+      <article class="metric">
+        <span class="metric-label" id="difference-label">Benzinliye göre fark</span>
+        <p class="metric-value" id="difference">…</p>
+        <span class="metric-caption" id="difference-caption">Seçilen senaryoda</span>
+      </article>
+    </section>
+    <noscript><p class="notice">Hesaplamaları kullanmak için tarayıcınızda JavaScript’i etkinleştirin.</p></noscript>
+
+    <div class="analysis-layout" id="analiz">
+      <section class="panel input-panel" aria-labelledby="input-title">
+        <div class="panel-head">
+          <div><h2 id="input-title">Senaryo ayarları</h2></div>
+          <button class="text-button" type="button" id="reset">Sıfırla</button>
+        </div>
+        <form id="scenario-form" novalidate>
+          <label class="field full" for="preset"><span>Hazır senaryo</span>
+            <select id="preset" name="preset">
+              <option value="turkey">Türkiye şebekesi (2023)</option>
+              <option value="report">Rapordaki başabaş örneği</option>
+              <option value="low">Düşük karbonlu şarj (örnek)</option>
+              <option value="high">Yoğun karbonlu şarj (örnek)</option>
+              <option value="custom" disabled>Özel senaryo</option>
+            </select>
+          </label>
+          <details class="input-group" id="kullanim-ayar" open>
+            <summary>Kullanım ve şarj</summary>
+            <div class="fields">
+              <label class="field" for="distance"><span>Ömür mesafesi</span><span class="unit-input"><input required id="distance" name="distance" inputmode="decimal" value="200000"><span>km</span></span></label>
+              <label class="field" for="annualKm"><span>Yıllık mesafe</span><span class="unit-input"><input required id="annualKm" name="annualKm" inputmode="decimal" value="15000"><span>km</span></span></label>
+              <label class="field full" for="measurement"><span>Tüketim ölçüm noktası</span><select id="measurement" name="measurement"><option value="meter">Şarj sayacı</option><option value="battery">Araç göstergesi / batarya</option></select></label>
+              <label class="field full" for="consumption"><span>Elektrik tüketimi</span><span class="unit-input"><input required id="consumption" name="consumption" inputmode="decimal" value="18"><span>kWh/100 km</span></span></label>
+              <label class="field full" for="efficiency" id="efficiency-field" hidden><span>Sayaçtan bataryaya verim</span><span class="unit-input"><input required id="efficiency" name="efficiency" inputmode="decimal" value="90" disabled><span>%</span></span></label>
+              <label class="field full" for="grid"><span>Şarj elektriği kaynağı</span><select id="grid" name="grid">
+                <option value="tr2023">Türkiye dağıtım · 2023</option>
+                <option value="tr2022">Türkiye dağıtım · 2022</option>
+                <option value="low">Düşük karbon · 250</option>
+                <option value="sample">Rapor örneği · 500 WTW</option>
+                <option value="high">Yoğun karbon · 750</option>
+                <option value="custom">Özel faktör</option>
+              </select></label>
+              <label class="field full" for="customGrid" id="custom-grid-field" hidden><span>Özel elektrik faktörü</span><span class="unit-input"><input required id="customGrid" name="customGrid" inputmode="decimal" value="469" disabled><span>g CO₂e/kWh</span></span></label>
+              <p class="field-help full" id="grid-note"></p>
+            </div>
+          </details>
+          <details class="input-group" id="uretim-ayar">
+            <summary>Araç ve batarya üretimi</summary>
+            <div class="fields">
+              <label class="field full" for="materials"><span>Gövde hammaddesi ve parçalar</span><span class="unit-input"><input required id="materials" name="materials" inputmode="decimal" value="4,4"><span>t CO₂e</span></span></label>
+              <label class="field full" for="assembly"><span>Araç montajı ve lojistik</span><span class="unit-input"><input required id="assembly" name="assembly" inputmode="decimal" value="1"><span>t CO₂e</span></span></label>
+              <label class="field full" for="capacity"><span>Batarya kapasitesi</span><span class="unit-input"><input required id="capacity" name="capacity" inputmode="decimal" value="60"><span>kWh</span></span></label>
+              <label class="field" for="chemistry"><span>Batarya kimyası</span><select id="chemistry" name="chemistry"><option value="custom">Özel</option><option value="lfp">LFP</option><option value="nmc622">NMC622</option><option value="nmc811">NMC811</option></select></label>
+              <label class="field" for="region" id="region-field" hidden><span>Üretim bölgesi</span><select id="region" name="region" disabled><option value="eu">Avrupa</option><option value="us">ABD</option><option value="kr">Güney Kore</option><option value="jp">Japonya</option><option value="cn">Çin</option></select></label>
+              <label class="field full" for="batteryFactor" id="battery-factor-field"><span>Batarya üretim faktörü</span><span class="unit-input"><input required id="batteryFactor" name="batteryFactor" inputmode="decimal" value="60"><span>kg CO₂e/kWh</span></span></label>
+              <p class="field-help full" id="battery-note"></p>
+              <label class="field full" for="replacement"><span>Ömür boyunca batarya değişimi</span><select id="replacement" name="replacement"><option value="0">Değişim yok</option><option value="1">Bir tam paket</option></select></label>
+            </div>
+          </details>
+          <details class="input-group" id="omur-sonu-ayar">
+            <summary>Bakım ve ömür sonu</summary>
+            <div class="fields">
+              <label class="field full" for="maintenance"><span>Elektrikli araç bakımı</span><span class="unit-input"><input required id="maintenance" name="maintenance" inputmode="decimal" value="0,8"><span>t CO₂e</span></span></label>
+              <label class="field full" for="retirement"><span>Toplama, söküm ve geri dönüşüm</span><span class="unit-input"><input required id="retirement" name="retirement" inputmode="decimal" value="0,3"><span>t CO₂e</span></span></label>
+              <p class="field-help full" id="retirement-note"></p>
+            </div>
+          </details>
+          <details class="input-group">
+            <summary>Benzinli referans araç</summary>
+            <div class="fields">
+              <label class="field full" for="petrolProduction"><span>Üretim</span><span class="unit-input"><input required id="petrolProduction" name="petrolProduction" inputmode="decimal" value="6"><span>t CO₂e</span></span></label>
+              <label class="field full" for="petrolUse"><span>Yakıt tedariki ve sürüş (WTW)</span><span class="unit-input"><input required id="petrolUse" name="petrolUse" inputmode="decimal" value="180"><span>g CO₂e/km</span></span></label>
+              <label class="field full" for="petrolMaintenance"><span>Bakım</span><span class="unit-input"><input required id="petrolMaintenance" name="petrolMaintenance" inputmode="decimal" value="0,8"><span>t CO₂e</span></span></label>
+              <label class="field full" for="petrolRetirement"><span>Ömür sonu</span><span class="unit-input"><input required id="petrolRetirement" name="petrolRetirement" inputmode="decimal" value="0,3"><span>t CO₂e</span></span></label>
+            </div>
+          </details>
+          <p class="form-status" id="form-error" role="status" hidden></p>
+        </form>
+        <button class="text-button transfer-button" id="transfer-lab" type="button">Geçerli senaryoyu laboratuvara aktar</button>
+      </section>
+
+      <div class="analysis-results">
+        <section class="panel breakdown-panel" aria-labelledby="breakdown-title">
+          <div class="panel-head">
+            <div><h2 id="breakdown-title">Emisyon dağılımı</h2><p>Yaşam döngüsü aşamalarının toplam içindeki payı</p></div>
+            <span class="unit-tag">t CO₂e</span>
+          </div>
+          <div class="breakdown">
+            <div class="donut" aria-hidden="true">
+              <div><span id="donut-label">Toplam</span><strong id="donut-total">…</strong><span>t CO₂e</span></div>
+            </div>
+            <div class="breakdown-list">
+              <div class="stage-head" aria-hidden="true"><span>Aşama</span><span>t CO₂e</span><span>Pay</span></div>
+              <ul class="stages" id="stages" aria-label="Aşama emisyonları"></ul>
+            </div>
+          </div>
+          <div class="analysis-note">
+            <span class="note-icon" aria-hidden="true">i</span>
+            <div><strong id="driver-title">Emisyona en büyük katkı</strong><p id="driver-note"></p></div>
+          </div>
+        </section>
+        <section class="panel compare-panel" id="karsilastirma" aria-labelledby="compare-title">
+          <div class="panel-head">
+            <div><h2 id="compare-title">Benzinli araçla karşılaştırma</h2><p>Üretim ve enerji kullanımının sürüş mesafesiyle birikimi</p></div>
+            <div class="legend" aria-label="Grafik açıklaması"><span><i></i>Elektrikli</span><span><i></i>Benzinli</span></div>
+          </div>
+          <p class="notice" id="scope-note"></p>
+          <div class="comparison">
+            <div class="line-graph"><canvas id="chart" role="img" aria-label="Üretim ve enerji emisyonları mesafe grafiği"></canvas><div class="axis-label">Sürüş mesafesi (km)</div></div>
+            <div class="compare-summary">
+              <div><span>Başabaş mesafesi</span><strong id="breakeven">…</strong><p id="breakeven-note"></p></div>
+              <div><span>Benzinli yaşam döngüsü</span><strong id="petrol-total">…</strong></div>
+            </div>
+          </div>
+          <p class="small-note" id="comparison-note">Grafikte başlangıç üretimi ve enerji kullanımı yer alır. Yaşam döngüsü toplamlarına bakım, varsa batarya değişimi ve ömür sonu da eklenir.</p>
+        </section>
+      </div>
+    </div>
+
+    <section class="panel sensitivity-panel" aria-labelledby="sensitivity-title">
+      <div class="panel-head"><div><h2 id="sensitivity-title">Şarj senaryoları</h2><p>Aynı sayaç tüketimiyle elektrik kaynağı değiştiğinde ortaya çıkan fark</p></div></div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th scope="col">Elektrik faktörü</th><th scope="col">g CO₂e/kWh</th><th scope="col">Şarj (g CO₂e/km)</th><th scope="col">Yıllık şarj (kg CO₂e)</th></tr></thead>
+          <tbody id="sensitivity"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="panel methods-panel" id="yontem" aria-labelledby="method-title">
+      <div class="panel-head"><div><h2 id="method-title">Yöntem ve kaynaklar</h2><p>Elektrikli Otomobillerde Karbon Ayak İzinin Azaltılması, 22 Kasım 2026</p></div></div>
+      <details class="method-row" open>
+        <summary>Hesap sınırı ve birimler</summary>
+        <ul>
+          <li><strong>Üretim.</strong> Gövde hammaddesi ve parça üretimi ile araç montajı ve lojistiği ayrı girilir. Batarya faktörü, batarya malzemeleri, hücre üretimi ve paket montajını kapsar. Kapasiteyle çarpılır. Gövde ve montaj girdilerine batarya dahil edilmez.</li>
+          <li><strong>Şarj.</strong> Sayaç tüketimi × elektrik faktörü ÷ 100 = g CO₂e/km. Gösterge verisi kullanıldığında tüketim şarj verimine bölünür. Elektrik faktörü ömür boyunca sabit kabul edilir.</li>
+          <li><strong>Bakım ve ömür sonu.</strong> Bakım ile toplama, söküm ve geri dönüşüm işlemleri ömür toplamı olarak girilir. Seçilirse batarya değişimi ilk paketin faktörüyle hesaplanır. ICCT faktörleri bataryanın ömür sonunu içerdiği için bu işlem ayrıca eklenmez.</li>
+          <li><strong>Karşılaştırma.</strong> Başabaş, iki aracın başlangıç üretimi ve enerji kullanımı eğrilerinin kesişimidir. Eşdeğer araçlar ve aynı enerji tedarik sınırı için yorumlanır.</li>
+        </ul>
+      </details>
+      <details class="method-row">
+        <summary>Varsayımlar ve referanslar</summary>
+        <p>Türkiye başlangıç senaryosunda 469 g CO₂e/kWh, ETKB’nin 2023 dağıtım hattı tüketim faktörüdür. Rapor örneğindeki 500 g CO₂e/kWh tüm elektrik tedarik zinciri için varsayımdır. 100, 250 ve 750 g CO₂e/kWh duyarlılık değerleridir.</p>
+        <p>Raporun başabaş örneğinde üretim 9 ve 6 t CO₂e, kullanım 90 ve 180 g CO₂e/km’dir. 9 tonluk elektrikli üretim toplamını giriş alanlarına taşımak için 4,4 t parça ve hammadde, 1 t montaj ve lojistik ve 3,6 t batarya olarak örnek bir dağılım kullanılır. Türkiye senaryosundaki 0,8 t bakım ve 0,3 t ömür sonu kalemleri her iki araç için örnek varsayımlardır.</p>
+        <ul class="sources">
+          <li><a href="https://www.enerji.gov.tr/evced-cevre-ve-iklim-elektrik-uretim-tuketim-emisyon-faktorleri" target="_blank" rel="noopener">ETKB · Türkiye elektrik emisyon faktörleri</a></li>
+          <li><a href="https://theicct.org/publication/electric-cars-life-cycle-analysis-emissions-europe-jul25/" target="_blank" rel="noopener">ICCT 2025 · Bölge ve kimyaya göre batarya faktörleri, Tablo 2</a></li>
+          <li><a href="https://www.iea.org/data-and-statistics/data-tools/ev-life-cycle-assessment-calculator" target="_blank" rel="noopener">IEA · Elektrikli araç yaşam döngüsü yöntemi</a></li>
+        </ul>
+      </details>
+    </section>
+    <section id="kaynaklar" class="sources-panel" aria-label="Kaynaklar">
+      <noscript><p>Kaynak listesini görmek için JavaScript etkin olmalı.</p></noscript>
+    </section>
+  </main>
+  <footer class="container site-footer"><a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true"></span>Karbon Döngüsü</a><a href="#kaynak-yontem">Hesap yöntemi ve kaynaklar</a></footer>
+</body>
+</html>

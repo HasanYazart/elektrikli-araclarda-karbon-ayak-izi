@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#fafaf7">
+  <meta name="description" content="İki otomobilin üretimden geri kazanıma kadar karbon ayak izini karşılaştır.">
+  <title>Araç karşılaştırması · Karbon Döngüsü</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="lab.css">
+  <link rel="stylesheet" href="studio.css">
+  <link rel="stylesheet" href="comparison.css">
+  <script src="model.js" defer></script>
+  <script src="lab-model.js" defer></script>
+  <script src="lab.js" defer></script>
+  <link rel="stylesheet" href="sources.css">
+  <script src="evidence.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#karsilastirma">Karşılaştırmaya geç</a>
+  <header class="mast">
+    <div class="wrap mast-inner">
+      <a class="brand" href="index.html"><i class="loop" aria-hidden="true"></i>Karbon Döngüsü</a>
+      <nav aria-label="Ana menü">
+        <a href="index.html">Simülatör</a>
+        <a href="laboratuvar.html" aria-current="page">Karşılaştırma</a>
+        <a href="#kaynaklar">Kaynaklar</a>
+      </nav>
+    </div>
+  </header>
+  <main class="wrap lab-main">
+    <section class="intro" aria-labelledby="lab-title">
+      <h1 id="lab-title">İki aracın <em>karbon ayak izi.</em></h1>
+      <p>Üretimden ömür sonuna kadar toplamları ve sürüş boyunca farkın nasıl değiştiğini karşılaştır.</p>
+    </section>
+    <noscript><p class="notice">Karşılaştırmayı hesaplamak için JavaScript’i etkinleştir.</p></noscript>
+    <section class="comparison-board" id="karsilastirma" aria-label="Araç karşılaştırması">
+      <div class="compare-overview">
+        <div class="compare-lead"><h2>Ömür boyu sonuç</h2><p id="compare-difference"></p></div>
+        <div class="lab-metrics" id="lab-metrics"></div>
+      </div>
+      <div class="compare-chart">
+        <div class="compare-chart-heading"><div><h2>Sürüş boyunca biriken emisyon</h2><p>Grafik üretim emisyonuyla başlar. Sürüş ve ömür sonu emisyonları ilerledikçe eklenir.</p></div><a class="button" href="#ayarlar">Senaryoları düzenle</a></div>
+        <div class="legend lab-legend" aria-label="Grafik açıklaması"><span><i></i>Senaryo A</span><span><i></i>Senaryo B</span></div>
+        <div class="lab-chart" id="timeline-chart-wrap">
+          <canvas id="lab-chart" role="img" aria-label="Birikimli emisyon grafiği"></canvas>
+          <p class="axis-label">Biriken sürüş mesafesi (km)</p>
+        </div>
+        <div class="crossing-note" id="crossing-note"></div>
+        <p class="comparison-scope" id="lab-scope"></p>
+      </div>
+    </section>
+    <div class="compare-disclosures">
+      <details class="compare-drawer" id="ayarlar">
+        <summary>Senaryoları düzenle</summary>
+        <section class="panel lab-config" aria-label="Senaryo ayarları">
+        <div class="switch-row" aria-label="Düzenlenecek senaryo">
+          <button type="button" class="switch" data-edit="A" aria-pressed="true">Senaryo A</button>
+          <button type="button" class="switch" data-edit="B" aria-pressed="false">Senaryo B</button>
+        </div>
+        <div class="preset-row">
+          <label class="field"><span>Örnek senaryo yükle</span><select id="lab-preset">
+            <option value="">Örnek seçin</option>
+            <option value="transition">Elektrikli · Zamanla temizlenen şebeke</option>
+            <option value="stable">Elektrikli · Sabit Türkiye şebekesi</option>
+            <option value="petrol">Benzinli · Yakıt üretimi ve sürüş</option>
+            <option value="phev">Şarj edilebilir hibrit</option>
+            <option value="reportEv">Rapor örneği · Elektrikli</option>
+            <option value="reportIce">Rapor örneği · Benzinli</option>
+          </select></label>
+        </div>
+        <form id="lab-config" novalidate></form>
+        <p class="form-status" id="lab-error" role="status" hidden></p>
+        <p class="small-note" id="save-status" role="status"></p>
+        </section>
+      </details>
+      <details class="compare-drawer" id="envanter">
+        <summary>Aşamalara göre hesap dökümü</summary>
+        <section class="panel lab-table-panel" aria-labelledby="inventory-title">
+          <div class="panel-head"><div><h2 id="inventory-title">Yaşam döngüsü envanteri</h2><p>Her kalemin A ve B senaryosuna katkısı</p></div><span class="unit-tag">t CO₂e / araç</span></div>
+          <div class="table-wrap"><table class="compact-table"><thead><tr><th scope="col">Emisyon kalemi</th><th scope="col">A</th><th scope="col">B</th></tr></thead><tbody id="lab-stages"></tbody></table></div>
+          <details class="method-row"><summary>Yıllık birikim ve olay tablosu</summary>
+            <div class="table-wrap long-table"><table class="compact-table">
+              <thead><tr><th scope="col">Olay</th><th scope="col">Yıl</th><th scope="col">km</th><th scope="col">Birikim (t CO₂e)</th></tr></thead>
+              <tbody id="lab-years"></tbody>
+            </table></div>
+          </details>
+        </section>
+      </details>
+      <details class="compare-drawer" id="ileri">
+        <summary>İleri analiz ve dosyalar</summary>
+    <section class="panel lab-section" id="belirsizlik" aria-labelledby="uncertainty-title">
+      <div class="panel-head"><div><h2 id="uncertainty-title">Belirsizlik ve duyarlılık</h2><p>Hangi girdi değiştiğinde sonuç en çok etkileniyor?</p></div><span class="unit-tag">1.500 örnek</span></div>
+      <div class="experiment-grid">
+        <form id="uncertainty-form" class="experiment-form" novalidate>
+          <label class="field"><span>İncelenen senaryo</span><select name="scenario"><option>A</option><option>B</option></select></label>
+          <label class="field"><span>Şebeke faktörü ± (%)</span><input name="grid" type="number" min="0" max="100" step="any" value="25" required></label>
+          <label class="field"><span>Şarj tüketimi ± (%)</span><input name="consumption" type="number" min="0" max="100" step="any" value="15" required></label>
+          <label class="field"><span>Batarya faktörü ± (%)</span><input name="battery" type="number" min="0" max="100" step="any" value="20" required></label>
+          <label class="field full"><span>Tekrarlanabilirlik tohumu (0–4.294.967.295)</span><input name="seed" type="number" min="0" max="4294967295" value="42" required></label>
+          <p class="field-help full" id="uncertainty-status" role="status"></p>
+        </form>
+        <div class="experiment-result">
+          <div class="lab-metrics percentile-metrics" id="percentiles"></div>
+          <div id="histogram" class="histogram"></div>
+          <div class="table-wrap"><table class="compact-table"><thead><tr><th scope="col">Tek değişken duyarlılığı</th><th scope="col">Alt değer</th><th scope="col">Üst değer</th><th scope="col">Aralık</th></tr></thead><tbody id="sensitivity-lab"></tbody></table></div>
+        </div>
+      </div>
+      <p class="small-note">Birbirinden bağımsız üçgen dağılımlar kullanılır. Başlangıç ve bitiş şebeke faktörüne aynı çarpan uygulanır. P05 ve P95, bu varsayımlar altında simülasyon yüzdelikleridir. Diğer girdiler sabit tutulur.</p>
+    </section>
+
+    <section class="panel lab-section" id="saatlik-sarj" aria-labelledby="hourly-title">
+      <div class="panel-head"><div><h2 id="hourly-title">Saatlik şarj planı</h2><p>Aynı enerjiyi, uygun saatler ve şarj gücü sınırı içinde yeniden dağıtın.</p></div><button type="button" class="button" id="charge-example">Örnek veriyi yükle</button></div>
+      <div class="experiment-grid">
+        <form id="charge-form" class="experiment-form" novalidate>
+          <label class="field"><span>Güç sınırı (kW)</span><input type="number" name="power" min="0.1" max="1000" step="any" value="7.4" required></label>
+          <label class="field"><span>Saatlik faktör türü</span><select name="factorType"><option value="average">Ortalama yoğunluk</option><option value="marginal">Marjinal yoğunluk</option></select></label>
+          <label class="field full"><span>Saatlik sayaç verisi</span><textarea name="rows" rows="9" spellcheck="false" aria-describedby="charge-format" required></textarea></label>
+          <p class="field-help full" id="charge-format">Her satır için <code>saat;kWh;gCO₂e/kWh;uygun</code>. Saat 0–23 arasıdır. Araç takılıysa 1, değilse 0 girin. Hazır veriler varsayımsal bir günü temsil eder.</p>
+          <button type="submit" class="button action-button">Planı hesapla</button>
+        </form>
+        <div class="experiment-result">
+          <p id="charge-error" class="form-status" role="status" hidden></p>
+          <div id="charge-results">
+            <div class="lab-metrics percentile-metrics" id="charge-metrics"></div>
+            <p class="notice" id="charge-scope"></p>
+            <div class="table-wrap long-table charge-table"><table class="compact-table"><thead><tr><th scope="col">Saat</th><th scope="col">Faktör</th><th scope="col">Önce (kWh)</th><th scope="col">Sonra (kWh)</th></tr></thead><tbody id="charge-rows"></tbody></table></div>
+            <button type="button" class="text-button" id="charge-export">Saatlik planı CSV indir</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel lab-section export-panel" id="cikti" aria-labelledby="export-title">
+      <div class="panel-head"><div><h2 id="export-title">Araştırma çıktıları</h2><p>Girdiler, envanter ve zaman çizelgesiyle birlikte deneyi yeniden üretin.</p></div></div>
+      <div class="actions">
+        <button type="button" class="button action-button" id="lab-csv">Deney CSV indir</button>
+        <button type="button" class="button" id="lab-json">Senaryoları JSON yedekle</button>
+        <button type="button" class="button" id="lab-import">JSON yedeği aç</button>
+        <button type="button" class="button" id="print-lab">Yazdır</button>
+        <input type="file" id="import-file" accept=".json,application/json" hidden>
+        <a class="button" href="#kaynak-yontem">Yöntemi ve kaynakları aç</a>
+      </div>
+      <p class="small-note" id="export-status" role="status"></p>
+    </section>
+      </details>
+    </div>
+    <section id="kaynaklar" class="sources-panel" aria-label="Kaynaklar">
+      <noscript><p>Kaynak listesini görmek için JavaScript etkin olmalı.</p></noscript>
+    </section>
+  </main>
+  <footer class="wrap footer"><a class="brand" href="index.html"><i class="loop" aria-hidden="true"></i>Karbon Döngüsü</a><a href="index.html#yasam-dongusu">Yaşam döngüsünü incele</a></footer>
+</body>
+</html>

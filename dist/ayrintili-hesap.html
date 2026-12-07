@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f3f5f9">
+  <meta name="description" content="Bir elektrikli otomobilin üretiminden ilk şarjına, sürüşünden geri dönüşümüne uzanan karbon ayak izi.">
+  <title>Ayrıntılı yaşam döngüsü hesabı · Karbon Döngüsü</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="cycle.css">
+  <script src="model.js" defer></script>
+  <script src="cycle-model.js" defer></script>
+  <script src="cycle.js" defer></script>
+  <link rel="stylesheet" href="sources.css">
+  <script src="evidence.js" defer></script>
+</head>
+<body>
+  <a href="#dongu-girdileri" class="skip">Girdilere geç</a>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true"></span>Karbon Döngüsü</a>
+      <nav aria-label="Sayfalar">
+        <a href="index.html">Araç simülatörü</a>
+        <a href="laboratuvar.html">Karşılaştırma</a>
+        <a href="#kaynaklar">Kaynaklar</a>
+      </nav>
+      <button class="button button-export" id="cycle-export" type="button"><span class="download-icon" aria-hidden="true"></span>CSV indir</button>
+    </div>
+  </header>
+  <main class="container">
+    <section class="page-intro compact-intro cycle-intro" aria-labelledby="cycle-title">
+      <h1 id="cycle-title">Elektrikli aracın <em>karbon ayak izi</em></h1>
+      <p>Bir aracın üretiminden geri dönüşümüne kadar ne kadar sera gazı oluştuğunu hesapla. Yolculuk mesafesini değiştirerek şarj ihtiyacını gör.</p>
+    </section>
+
+    <section class="metrics cycle-metrics" aria-label="Hesap özeti">
+      <article class="metric metric-featured">
+        <span class="metric-label">Ömür boyu karbon ayak izi</span>
+        <p class="metric-value" id="cycle-total">…</p>
+        <span class="metric-caption" id="cycle-total-note">Araç başına</span>
+      </article>
+      <article class="metric">
+        <span class="metric-label">Yola çıkışa kadar</span>
+        <p class="metric-value" id="cycle-ready">…</p>
+        <span class="metric-caption">Üretim, teslimat ve ilk şarj</span>
+      </article>
+      <article class="metric">
+        <span class="metric-label">Yaşam döngüsü yoğunluğu</span>
+        <p class="metric-value" id="cycle-intensity">…</p>
+        <span class="metric-caption">Kat edilen kilometre başına</span>
+      </article>
+    </section>
+    <section class="panel phase-panel" aria-labelledby="phase-title">
+      <div class="panel-head"><div><h2 id="phase-title">Emisyon hangi aşamalarda oluşuyor?</h2><p id="phase-summary">Ömür boyu toplamın aşamalara göre dağılımı</p></div></div>
+      <div class="phase-bar" id="phase-bar" aria-hidden="true"></div>
+      <nav class="cycle-flow" aria-label="Yaşam döngüsü aşamaları">
+        <a href="#uretim-girdileri"><span class="flow-label"><i aria-hidden="true"></i>Üretim</span><strong id="phase-production">…</strong></a>
+        <a href="#teslimat-girdileri"><span class="flow-label"><i aria-hidden="true"></i>Teslimat ve ilk şarj</span><strong id="phase-delivery">…</strong></a>
+        <a href="#yolculuk"><span class="flow-label"><i aria-hidden="true"></i>Kullanım ve bakım</span><strong id="phase-use">…</strong></a>
+        <a href="#omur-envanteri"><span class="flow-label"><i aria-hidden="true"></i>Ömür sonu</span><strong id="phase-end">…</strong></a>
+      </nav>
+    </section>
+    <noscript><p class="notice">Hesaplamaları görmek için tarayıcıda JavaScript’i etkinleştirin.</p></noscript>
+
+    <div class="cycle-layout">
+      <section class="panel cycle-editor" id="dongu-girdileri" aria-labelledby="cycle-settings-title">
+        <div class="panel-head">
+          <div><h2 id="cycle-settings-title">Senaryo ayarları</h2><p>Örnek değerleri değiştir, sonuç anında güncellensin.</p></div>
+          <button type="button" class="text-button" id="cycle-reset">Örneğe dön</button>
+        </div>
+        <form id="cycle-form" novalidate></form>
+        <p class="form-status" id="cycle-error" role="status" hidden></p>
+      </section>
+
+      <div class="cycle-results">
+        <section class="panel" id="yolculuk" aria-labelledby="trip-title">
+          <div class="panel-head">
+            <div><h2 id="trip-title">Yolculuk ve şarj</h2><p>Yola çıkıştan varış sonrası doluma kadar</p></div>
+            <span class="unit-tag" id="trip-distance"></span>
+          </div>
+          <ol class="battery-flow" id="trip-soc"></ol>
+          <p class="notice trip-alert" id="trip-status" role="status"></p>
+          <h3 class="cycle-subtitle">Yolculuktaki dolumlar</h3>
+          <dl class="energy-grid" id="trip-energy"></dl>
+          <p class="small-note" id="trip-stop-detail" hidden></p>
+          <p class="small-note" id="trip-note"></p>
+        </section>
+
+        <section class="panel" id="omur-envanteri" aria-labelledby="lifetime-title">
+          <div class="panel-head">
+            <div><h2 id="lifetime-title">Ömür boyu hesap dökümü</h2><p>Üretim, elektrik, bakım ve geri dönüşümün ayrı payları</p></div>
+            <span class="unit-tag">t CO₂e / araç</span>
+          </div>
+          <p class="notice" id="period-effect" hidden></p>
+          <details class="method-row inventory-details" open>
+            <summary>Aşama tablosu</summary>
+            <div class="table-wrap">
+              <table class="cycle-table">
+                <thead><tr><th scope="col">Aşama</th><th scope="col">Emisyon</th><th scope="col">Pay</th></tr></thead>
+                <tbody id="cycle-stages"></tbody>
+                <tfoot><tr><th scope="row">Toplam</th><td id="cycle-table-total">…</td><td>—</td></tr></tfoot>
+              </table>
+            </div>
+          </details>
+          <details class="method-row">
+            <summary>İlk dolum ve ömür boyu enerji dengesi</summary>
+            <dl class="energy-grid lifetime-energy" id="lifetime-energy"></dl>
+            <p class="small-note" id="balance-note"></p>
+            <div class="table-wrap period-table" id="period-table" hidden>
+              <table class="cycle-table">
+                <thead><tr><th scope="col">Kullanım dönemi</th><th scope="col">Sayaç (kWh)</th><th scope="col">Faktör (g CO₂e/kWh)</th><th scope="col">Emisyon (t CO₂e)</th></tr></thead>
+                <tbody id="period-rows"></tbody>
+              </table>
+            </div>
+          </details>
+        </section>
+      </div>
+    </div>
+
+    <section class="panel cycle-method" id="dongu-yontemi" aria-labelledby="cycle-method-title">
+      <div class="panel-head"><div><h2 id="cycle-method-title">Yöntem ve veri kaynakları</h2><p>CO₂e, farklı sera gazlarının iklim etkisini ortak bir birimde ifade eder.</p></div></div>
+      <details class="method-row">
+        <summary>Hesap adımları ve varsayımlar</summary>
+        <ul>
+          <li><strong>Üretim ve ilk şarj.</strong> Batarya üretim yükü, nominal kapasite ile üretim faktörünün çarpımıdır. Teslimat, araç kütlesi, taşıma mesafesi ve taşıma faktöründen hesaplanır. Montaj girdisinin teslimat ve ilk şarjı içermediğinden emin ol.</li>
+          <li><strong>Sürüş ve yeniden şarj.</strong> Bataryadan harcanan enerji, net tüketim ile mesafenin çarpılıp 100’e bölünmesiyle bulunur. Bataryaya eklenen enerji şarj verimine bölünerek sayaç tüketimi hesaplanır. Sayaç kWh’si elektrik faktörüyle çarpılır. Uzun rotalarda, alt sınıra ulaşılan noktada uygun bir istasyon bulunduğu ve hedef doluluğa kadar şarj edildiği varsayılır.</li>
+          <li><strong>Ömür boyu denge.</strong> Sürüşte harcanan enerji ile ömür sonunda araçta ve sökülen pakette kalan enerji toplanır. İlk şarjın bataryaya eklediği enerji bu toplamdan düşülür. Yolculuk ekranındaki dolumlar bu hesabın bir örneğidir. İki dönem seçilirse ilk şarjın enerjisi önce erken dönemin sürüşüne, ömür sonu ve sökülen paket enerjileri son döneme yazılır.</li>
+          <li><strong>Ömür sonu.</strong> Toplama, taşıma, söküm ve geri dönüşümün işlem emisyonları girilir. Malzeme ikamesi ve ikinci kullanım hesabı <a href="laboratuvar.html">Karşılaştırma</a> sayfasındadır.</li>
+        </ul>
+        <p class="small-note">Başlangıçta 469 g CO₂e/kWh, ETKB’nin 2023 dağıtım hattı tüketim faktörüdür. Diğer başlangıç girdileri örnektir. Kullanılabilir batarya kapasitesi ve tüketim sabit kabul edilir. Dolum süresi ortalama sayaç gücüyle tahmin edilir. İkinci dönemin 250 g CO₂e/kWh değeri varsayımsaldır.</p>
+        <p class="small-note"><strong>Saha ölçümü.</strong> Yolculuğun başında ve sonunda kilometreyi ve batarya yüzdesini kaydet. Sonraki şarjda sayaçtan çekilen kWh’yi, son batarya yüzdesini ve süreyi ölç. Üretim için aynı araç ve batarya modelinin tedarikçi ayak izi verisini kullan.</p>
+      </details>
+      <ul class="cycle-sources">
+        <li><a href="https://www.enerji.gov.tr/evced-cevre-ve-iklim-elektrik-uretim-tuketim-emisyon-faktorleri" target="_blank" rel="noopener">ETKB · Tüketim noktası elektrik faktörleri</a></li>
+        <li><a href="https://www.iea.org/data-and-statistics/data-tools/ev-life-cycle-assessment-calculator" target="_blank" rel="noopener">IEA · Araç yaşam döngüsü yöntemi</a></li>
+        <li><a href="https://www.adac.de/rund-ums-fahrzeug/elektromobilitaet/laden/ladeverluste-elektroauto-studie/" target="_blank" rel="noopener">ADAC · Sayaçtan bataryaya şarj kayıpları</a></li>
+      </ul>
+    </section>
+    <section id="kaynaklar" class="sources-panel" aria-label="Kaynaklar">
+      <noscript><p>Kaynak listesini görmek için JavaScript etkin olmalı.</p></noscript>
+    </section>
+  </main>
+  <footer class="container site-footer">
+    <a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true"></span>Karbon Döngüsü</a>
+    <div class="cycle-footer-links"><a href="analiz.html">Hızlı analiz</a><a href="#kaynak-yontem">Literatür ve hesap yöntemi</a></div>
+  </footer>
+</body>
+</html>
