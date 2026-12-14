@@ -2,14 +2,14 @@
   "use strict";
 
   const clamp = (n, min, max) => Math.max(min, Math.min(max, n));
-  const homeView = { yaw: 0.89, pitch: 0.21, scale: 1.09, focusX: 0, focusZ: .05 };
+  const homeView = { yaw: 0.715, pitch: 0.09, scale: 1.04, focusX: 0, focusZ: .125 };
   const partViews = {
     body: { yaw: 1.18, pitch: 0.20, scale: 1.1 },
     motor: { yaw: 0.65, pitch: 0.51, scale: 1.2, focusZ: .32 },
-    battery: { yaw: 1.24, pitch: 0.65, scale: 1.12 },
-    cabin: { yaw: 1.02, pitch: 0.66, scale: 1.18 },
-    wheels: { yaw: 1.46, pitch: 0.16, scale: 1.17, focusX: .14 },
-    charge: { yaw: 2.19, pitch: 0.28, scale: 1.2, focusX: .17, focusZ: -.25 },
+    battery: { yaw: 1.24, pitch: 0.65, scale: 1.07 },
+    cabin: { yaw: 1.02, pitch: 0.66, scale: 1.10 },
+    wheels: { yaw: 1.46, pitch: 0.16, scale: 1.08, focusX: .14 },
+    charge: { yaw: 2.19, pitch: 0.22, scale: 1.10, focusX: .13, focusZ: -.15 },
   };
 
   // The light cards appear as long reflections along the curved paint and glass.
@@ -25,11 +25,12 @@
       panel.scale.set(width, height, 1);
       studio.add(panel);
     }
-    card(0, -8, 0, 28, 28, 0.16, 0.18, 0.17);
+    card(0, -8, 0, 28, 28, 0.10, 0.11, 0.10);
     card(-1, 8, -1, 10, 7, 0.78, 0.85, 1.02);
-    card(7, 3.8, 1, 13, 2.0, 1.74, 1.80, 1.84);
+    card(7, 3.8, 1, 13, 1.8, 2.9, 2.92, 2.94);
+    card(7, 1.5, -5, 12, 0.8, 1.45, 1.43, 1.41);
     card(-6, 3.1, -3, 10, 2.5, 1.12, 1.35, 1.64);
-    card(-1, 2.6, 9, 6.6, 3.6, 0.82, 0.88, 1.0);
+    card(-1, 2.6, 9, 7.6, 2.1, 1.32, 1.34, 1.38);
     card(2, 0.45, -9, 11, 1.5, 0.045, 0.065, 0.07);
     card(8, -0.5, 0, 13, 1.5, 0.055, 0.075, 0.08);
     const generator = new T.PMREMGenerator(renderer);
@@ -56,18 +57,18 @@
         const index = (j * w + i) * 4;
         pixels[index] = pixels[index + 1] = pixels[index + 2] = 255;
         const edge = clamp((2.30 - Math.abs(x)) / 0.66, 0, 1) * clamp((3.65 - Math.abs(z)) / 0.7, 0, 1);
-        pixels[index + 3] = Math.round(255 * edge * clamp(0.27 * underbody + 0.25 * diffuse + 0.54 * tyre, 0, 0.9));
+        pixels[index + 3] = Math.round(255 * edge * clamp(0.47 * underbody + 0.24 * diffuse + 0.69 * tyre, 0, 0.9));
       }
     }
     const texture = new T.DataTexture(pixels, w, h, T.RGBAFormat);
     texture.magFilter = texture.minFilter = T.LinearFilter;
     texture.needsUpdate = true;
     const material = new T.MeshBasicMaterial({
-      map: texture, color: 0x283532, transparent: true, depthWrite: false, toneMapped: false,
+      map: texture, color: 0x0e1112, transparent: true, depthWrite: false, toneMapped: false,
     });
     const mesh = new T.Mesh(new T.PlaneGeometry(4.6, 7.3), material);
     mesh.rotation.x = -Math.PI / 2;
-    mesh.position.y = -0.012;
+    mesh.position.y = 0;
     mesh.renderOrder = -2;
     return mesh;
   }
@@ -114,7 +115,7 @@
       renderer.toneMappingExposure = 1.08;
       environment = studioEnvironment(T, renderer);
       scene.environment = environment.texture;
-      scene.add(new T.HemisphereLight(0xe8f1ff, 0xa8a79f, 0.79));
+      scene.add(new T.HemisphereLight(0xe8f1ff, 0xa8a79f, 0.67));
       const key = new T.DirectionalLight(0xfff4e1, 1.85);
       key.position.set(3, 6, 4);
       const rim = new T.DirectionalLight(0xdce8ff, 1.12);
@@ -128,7 +129,7 @@
       return null;
     }
 
-    const camera = new T.PerspectiveCamera(30, 1, 0.08, 100);
+    const camera = new T.PerspectiveCamera(13.5, 1, 0.08, 100);
     const state = { ...homeView, hood: 0, battery: 0, cabin: 0, charge: 0, cutaway: 0 };
     const target = { ...state };
     const pose = { hood: 0, battery: 0, cabin: 0, charge: 0, cutaway: 0 };
@@ -150,7 +151,7 @@
       cameraAxis.set(Math.sin(yaw) * Math.cos(pitch), Math.sin(pitch), Math.cos(yaw) * Math.cos(pitch));
       right.set(Math.cos(yaw), 0, -Math.sin(yaw));
       up.crossVectors(cameraAxis, right);
-      center.set(state.focusX, 0.60 + 0.17 * pose.hood, state.focusZ);
+      center.set(state.focusX, 0.735 + 0.17 * pose.hood, state.focusZ);
       const tanV = Math.tan(T.MathUtils.degToRad(camera.fov / 2));
       const tanH = tanV * camera.aspect;
       let distance = 4.95;
@@ -227,7 +228,7 @@
       width = Math.round(rect.width);
       height = Math.round(rect.height);
       if (!width || !height) return;
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
+      renderer.setPixelRatio(Math.min(Math.max(window.devicePixelRatio || 1, 1.5), 2));
       renderer.setSize(width, height, false);
       camera.aspect = width / height;
       camera.updateProjectionMatrix();

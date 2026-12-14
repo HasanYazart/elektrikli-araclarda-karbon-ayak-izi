@@ -3,7 +3,7 @@
 
   function create(T) {
     const root = new T.Group();
-    root.name = "Electric sport fastback";
+    root.name = "Volvo EX30 · illustrative life-cycle model";
     const pi = Math.PI;
     const mix = (a, b, t) => a + (b - a) * t;
     const clamp = t => Math.max(0, Math.min(1, t || 0));
@@ -34,8 +34,8 @@
       return new T.MeshStandardMaterial({ color, roughness, metalness, side: T.DoubleSide, ...extra });
     }
     const lacquer = new T.MeshPhysicalMaterial({
-      color: 0x284b69, roughness: .32, metalness: .38,
-      clearcoat: .54, clearcoatRoughness: .39, side: T.DoubleSide,
+      color: 0xc4c5c3, roughness: .265, metalness: .39,
+      clearcoat: .64, clearcoatRoughness: .29, side: T.DoubleSide,
     });
     const rubber = material(0x191d20, .84);
     const tread = material(0x262a2c, .82);
@@ -44,9 +44,9 @@
     const bright = material(0xc8d0d2, .22, .75);
     const alloy = material(0x939da2, .39, .62);
     const graphite = material(0x475259, .39, .55);
-    const glass = material(0x202a35, .26, .09, {transparent:true, opacity:.93, depthWrite:false});
-    const smokedLens = material(0x202c35, .28, .32);
-    const panoramicRoof = material(0x15202a, .38, .17);
+    const glass = material(0x111519, .215, .16, {transparent:true, opacity:.77, depthWrite:false});
+    const smokedLens = material(0x19212a, .22, .32);
+    const panoramicRoof = material(0x0c1014, .195, .27);
     const brakeCaliper = material(0x9b5037, .39, .18);
     const upholstery = material(0x363c3f, .9);
     const inlay = material(0x525b5c, .79);
@@ -54,7 +54,7 @@
     const copper = material(0xbe693b, .34, .65);
     const hv = material(0xf07227, .51);
     const whiteLED = material(0xecf8ff, .25, .12, {emissive:0xd1efff, emissiveIntensity:1.2});
-    const redLED = material(0xf24841, .25, .2, {emissive:0xda2319, emissiveIntensity:.8});
+    const redLED = material(0xed081c, .25, .2, {emissive:0xc7000e, emissiveIntensity:.72});
     const redLens = material(0x5e141b, .23, .23);
     const screen = material(0x15262b, .2, .36);
     function mesh(parent, geom, mat) {
@@ -100,283 +100,382 @@
       obj.position.set(x,y,z);
       return obj;
     }
-    // Longitudinal tooling stations contain the outer half-width and shoulder height.
-    const stations = [
-      [-2.06,.792,.817],[-1.92,.862,.871],[-1.64,.94,.936],[-1.34,.965,.968],
-      [-.97,.945,.947],[-.52,.913,.913],[0,.902,.890],[.6,.906,.889],
-      [1.03,.929,.909],[1.36,.953,.924],[1.63,.938,.886],[1.91,.874,.809],[2.035,.793,.748]
-    ];
-    function station(z,col) {
-      if (z<=stations[0][0]) return stations[0][col];
-      let i=1;
-      while (i<stations.length-1 && z>stations[i][0]) i++;
-      const a=stations[i-1], b=stations[i], p=stations[Math.max(0,i-2)], n=stations[Math.min(stations.length-1,i+1)];
-      const t=clamp((z-a[0])/(b[0]-a[0])), d=b[0]-a[0];
-      const s0=(b[col]-p[col])/(b[0]-p[0]), s1=(n[col]-a[col])/(n[0]-a[0]);
-      return (2*t*t*t-3*t*t+1)*a[col]+(t*t*t-2*t*t+t)*s0*d+(-2*t*t*t+3*t*t)*b[col]+(t*t*t-t*t)*s1*d;
+    // Metres, +Z towards the nose. Both end panels use the same cross
+    // sections as the sides so the shoulders roll into the lamps.
+    const axles = [-1.34, 1.31], hubY = .356, archR = .403;
+    const back = -1.956, front = 1.835, cowl = .958;
+    const belt = z => 1.003 - .036*z;
+    const crown = x => .039*(1-x*x);
+    const sq = x => x*x;
+    const smooth = t => sq(clamp(t))*(3-2*clamp(t));
+    const bell = t => Math.exp(-sq(t));
+    const archDistance = z => Math.min(Math.abs(z-axles[0]),Math.abs(z-axles[1]));
+    function shoulder(z) {
+      const t=clamp((z-cowl)/(front-cowl));
+      return belt(z)-.088*t*t+.041*Math.sin(pi*t);
     }
-    const axles=[-1.34,1.33], hubY=.356, archR=.398;
-    function foot(z) {
-      const dz=Math.min(...axles.map(a=>Math.abs(z-a)));
-      const base=.219 + .045*Math.pow(Math.abs(z)/2.06,3);
-      if (dz < archR) return hubY+Math.sqrt(archR*archR-dz*dz);
-      return mix(base,hubY,clamp(1-(dz-archR)/.036));
-    }
+    const base = z => .193 + .043*smooth((Math.abs(z)-1.6)/.4);
+    const topWidth = z => .836 - .023*sq(z/2) - .024*sq(clamp((z-1.51)/.325));
     function outer(z,y) {
-      const low=foot(z), high=station(z,2), t=clamp((y-low)/Math.max(.01,high-low));
-      const sculptCenter=.447+.044*Math.tanh(-z/.78);
-      const scoop=Math.exp(-Math.pow((y-sculptCenter)/.118,2))*.042*Math.exp(-Math.pow(z/1.11,4));
-      const tuck=.065*(1-t)*(1-t)*clamp((.78-low)/.46);
-      return station(z,1)-tuck-scoop+.016*Math.sin(pi*t)-.028*Math.pow(t,5);
+      const h = shoulder(z), dz = archDistance(z);
+      const arch = Math.hypot(dz, Math.max(0,y-hubY));
+      const fender = .034*bell(dz/.51) + .014*bell((arch-.425)/.070);
+      const waist = .545 - .059*z;
+      const dish = .046*bell((y-waist)/.114)*bell(z/1.16);
+      const rocker = .047*smooth((.39-y)/.21);
+      const corner = .067*sq(clamp((-z-1.58)/.376)) + .071*sq(clamp((z-1.51)/.325));
+      const w = .879 + fender - dish - rocker - corner + .008*bell((y-.406+.023*z)/.04)+.009*bell((y-h+.103)/.043);
+      return mix(w,topWidth(z),Math.pow(clamp(1-(h-y)/.20),3.1));
     }
-    function sidePoint(s,z,y,out=0) {return point(s*(outer(z,y)+out),y,z);}
-    for(const s of [-1,1]){
-      surface(shell,lacquer,9,166,(u,v)=>{
-        const z=mix(-2.06,2.035,v), y=mix(foot(z),station(z,2),u);
-        return sidePoint(s,z,y);
-      },s===1);
-      for (const axle of axles) {
-        const wheelEdge=(t,r,inset)=> {
-          const a=mix(-.18,pi+.18,t), z=axle+r*Math.cos(a);
-          const y=hubY+r*Math.sin(a);
-          return point(s*(outer(z,Math.max(y,foot(z)))-inset),y,z);
-        };
-        surface(shell,lacquer,3,66,(u,v)=>wheelEdge(v,archR+.019*u,.004-.005*Math.sin(pi*u)),s<0);
-        surface(wheels,shadow,6,56,(u,v)=>wheelEdge(v,archR-.002,.011+u*.20));
-        path(trim,black,t=>wheelEdge(t,archR-.001,.003),.006,56);
+    function sidePoint(s,z,y,out=0) { return point(s*(outer(z,y)+out),y,z); }
+    const cladding = material(0x242628,.54,.13);
+    const piano = material(0x090b0e,.21,.28);
+    const seam = material(0x333537,.54);
+    const darkGlass = material(0x121719,.19,.18,{transparent:true,opacity:.84,depthWrite:false});
+    for (const s of [-1,1]) {
+      // Add vertices at the arch tangencies to avoid pinching the side panels.
+      const stations = [];
+      function run(a,b,n) {
+        for(let i=0;i<n;i++) stations.push([mix(a,b,i/n),base(mix(a,b,i/n))]);
       }
-      const sill=(u,v)=>{
-        const z=mix(-.913,.9,v), y=.23+.078*u+.019*Math.pow(Math.abs(z),3);
-        return sidePoint(s,z,y,.006+.015*Math.sin(pi*u));
-      };
-      surface(sills,graphite,5,34,sill,s===1);
-      path(sills,alloy,t=>sill(.66,t),.004);
+      let start=back;
+      for(const z of axles) {
+        run(start,z-archR-.014,Math.ceil((z-archR-start)*32));
+        for(let i=0;i<=60;i++) {
+          const a=pi*i/60;
+          stations.push([z-archR*Math.cos(a),hubY+archR*Math.sin(a)]);
+        }
+        start=z+archR+.014;
+      }
+      run(start,front,10);
+      stations.push([front,base(front)]);
+      surface(shell,lacquer,stations.length-1,21,(u,v)=>{
+        const [z,lo]=stations[Math.round(u*(stations.length-1))];
+        return sidePoint(s,z,mix(lo,shoulder(z),v));
+      },s<0);
+      for(const axle of axles) {
+        const edge=(t,r,out)=>{
+          const a=pi*clamp((t-.07)/.86), z=axle-r*Math.cos(a);
+          const y=hubY+r*Math.sin(a)-.14*clamp((Math.abs(t-.5)-.43)/.07);
+          return sidePoint(s,z,y,out);
+        };
+        surface(wheels,shadow,72,2,(u,v)=>edge(u,archR-.001,-v*.25));
+        surface(wheels,shadow,48,1,(u,v)=>{
+          const a=pi*u;
+          return point(s*.652,hubY+v*.406*Math.sin(a),axle+v*.406*Math.cos(a));
+        },s<0);
+        surface(trim,cladding,72,3,(u,v)=>edge(u,archR-.004+v*.018,.002+.003*Math.sin(pi*v)),s<0);
+        surface(shell,lacquer,72,5,(u,v)=>edge(u,archR+.014+v*.046,.001+.005*Math.sin(pi*(.18+.82*v))),s<0);
+        path(trim,seam,t=>edge(t,archR+.06,.001),.0015,72);
+      }
+      for (const [a,b] of [[back,axles[0]-.409],[axles[0]+.409,axles[1]-.409],[axles[1]+.409,front]]) {
+        const sill=(u,v)=>{
+          const z=mix(a,b,u), y=mix(base(z),.388-.021*z+.022*sq(z/2),v);
+          return sidePoint(s,z,y,.004+.012*Math.sin(pi*v));
+        };
+        const panel=a<0 && b>0?sills:trim;
+        surface(panel,cladding,36,8,sill,s<0);
+        surface(panel,piano,36,3,(u,v)=>sill(u,.11+.26*v).add(point(s*.003,0,0)),s<0);
+        path(panel,black,t=>sill(t,.985),.004,36);
+      }
     }
-    // Upper deck spans the beltline and rolls inward from the fender crowns.
-    function deck(x,z) {
-      const u=Math.abs(x), w=station(z,1)-.021;
-      const endBulge=.108*Math.pow(clamp((z-1.58)/.455),2)-.148*Math.pow(clamp((-z-1.56)/.5),2);
-      const crown=.042*Math.sin(pi*u)+.026*(1-u);
-      const shoulder=.028*Math.exp(-Math.pow((u-.79)/.14,2))*clamp((z-.88)/.53);
-      const y=station(z,2)+crown-shoulder;
-      return point(x*w,y,z+endBulge*(1-u*u));
+    // A rounded windscreen header and a steep, inward-leaning tailgate.
+    const fore = h => cowl-.706*h+.036*Math.sin(pi*h)-.115*Math.pow(h,7);
+    const aft = h => back+.289*h+.064*Math.pow(h,6);
+    function cabin(s,t,h,out=0) {
+      const z=mix(aft(h),fore(h),t);
+      const roofY=1.432+.071*Math.sin(pi*t)+.014*t;
+      const w=mix(topWidth(z),.668+.037*Math.sin(pi*t),h)+.027*Math.sin(pi*h);
+      return point(s*(w+out),mix(belt(z),roofY,h),z);
     }
-    const hingeZ=.965, hingeY=.933, bonnetEdge=.785;
-    hood.position.set(0,hingeY,hingeZ);
-    function hoodPoint(u,v) {
-      const z=mix(hingeZ,2.034,v), x=mix(-bonnetEdge,bonnetEdge,u);
-      const p=deck(x,z);
-      const crease=Math.exp(-Math.pow((Math.abs(x)-.50)/.17,2));
-      p.y+=.004+(.021*crease+.008*(1-Math.abs(x)))*Math.sin(pi*v);
-      p.y-=hingeY; p.z-=hingeZ;
-      return p;
-    }
-    surface(hood,lacquer,34,42,hoodPoint);
-    for(const side of [0,1]) path(hood,shadow,v=>hoodPoint(side,v),.0044,34);
-    path(hood,shadow,u=>hoodPoint(u,1),.0038,32);
-    surface(shell,lacquer,38,22,(u,v)=>deck(2*u-1,mix(-2.06,-1.54,v)));
-    // Keep the cabin volume open between the two exterior shoulder panels.
-    for (const side of [-1,1]) {
-      surface(shell,lacquer,8,48,(u,v)=>{
-        const z=mix(-1.54,hingeZ,v);
-        const base=cabin(1,v,0).x;
-        const inner=(base-.022)/(station(z,1)-.021);
-        return deck(side*mix(inner,1,u),z);
-      },side<0);
-    }
-    for(const s of [-1,1]) surface(shell,lacquer,9,43,(u,v)=>deck(s*mix(bonnetEdge+.002,1,u),mix(hingeZ-.003,2.035,v)),s<0);
-    // Low, swept roof and continuous glazing.
-    function cabin(s,t,h) {
-      const z=mix(mix(-1.54,.967,t),mix(-.83,.035,t),h);
-      const lower=station(mix(-1.54,.967,t),2)+.023;
-      const upper=1.315+.078*Math.sin(pi*t)+.019*t;
-      const w=mix(.828+.017*Math.sin(pi*t)-.059*(1-t),.581+.071*Math.sin(pi*t)+.036*t,h)+.012*Math.sin(pi*h);
-      return point(s*w,mix(lower,upper,h),z);
-    }
-    function panoramic(u,v,front) {
-      const x=2*u-1, end=front?1:0, p=cabin(1,end,v), roll=1-x*x;
-      return point(x*p.x,p.y+(.023+.017*v)*roll,p.z+(front?1:-1)*mix(.11,.069,v)*roll);
+    function screenPoint(x,h,isFront) {
+      const p=cabin(1,isFront?1:0,h);
+      const curve=isFront ? mix(.118,.079,h) : -mix(.121,.062,h);
+      return point(x*p.x,p.y+crown(x),p.z+curve*(1-Math.pow(x,4)));
     }
     function roof(u,v) {
-      const x=2*u-1, side=cabin(1,v,1);
-      return point(x*side.x,side.y+.04*(1-x*x),side.z+.069*(2*v-1)*(1-x*x));
+      const x=2*u-1,p=cabin(1,v,1);
+      return point(x*p.x,p.y+crown(x),p.z+mix(-.062,.079,v)*(1-Math.pow(x,4)));
     }
-    surface(roofPanel,panoramicRoof,30,36,roof);
-    for (const front of [false,true]) {
-      const pane=(u,v)=>panoramic(u,v,front);
-      surface(glazing,glass,30,20,pane,front);
-      for(const edge of [0,1]) {
-        path(trim,black,t=>pane(t,edge),edge?.013:.014,32);
-        path(roofPanel,lacquer,t=>pane(edge,t),front?.022:.031,22);
+    surface(roofPanel,panoramicRoof,28,32,roof);
+    for(const frontPane of [true,false]) {
+      const pane=(u,h)=>screenPoint(2*u-1,h,frontPane);
+      const glassEdge=frontPane ? .041 : .086;
+      surface(glazing,frontPane?glass:darkGlass,36,18,pane,frontPane);
+      for (const side of [0,1]) {
+        surface(roofPanel,piano,5,20,(u,h)=>pane(side?1-glassEdge*u:glassEdge*u,h),frontPane!==Boolean(side));
+        surface(roofPanel,piano,36,4,(u,v)=>pane(u,side?1-v*.09:v*.052),frontPane!==Boolean(side));
+        path(roofPanel,black,t=>pane(side,t),.014,30);
       }
-      if(front) {
-        for(const [start,end] of [[.13,.47],[.49,.83]]) path(trim,black,t=>{
-          const p=pane(mix(start,end,t),.061+.048*Math.sin(t*2)); p.z+=.006;
-          return p;
-        },.008);
+      if(frontPane) {
+        for (const x of [-.44,.39]) path(roofPanel,black,t=>{
+          const p=screenPoint(x+.39*(2*t-1),.049+.048*t,true);
+          p.z+=.005;return p;
+        },.007,20);
       } else {
-        for(let j=0;j<7;j++) path(glazing,graphite,t=>pane(mix(.1,.9,t),.17+j*.093),.0014,22);
+        for(let j=0;j<7;j++) path(glazing,graphite,t=>pane(mix(.095,.905,t),.15+j*.098),.001,22);
+        path(roofPanel,black,t=>screenPoint(-.48*t,.108+.008*t,false).add(point(0,0,-.012)),.012);
+        // The two vertical LED stacks follow the glass instead of floating behind it.
+        for(const s of [-1,1]) for(let j=0;j<7;j++) {
+          surface(roofPanel,redLED,5,2,(u,v)=>{
+            const p=screenPoint(s*mix(.873,.955,u),.071+j*.093+.066*v,false);
+            p.z-=.008;return p;
+          },s<0);
+        }
       }
     }
-    for (const s of [-1,1]) {
-      const glassP=(t,h)=>cabin(s,t,h);
-      surface(glazing,glass,36,15,glassP,s<0);
-      for(const edge of [0,1]) {
-        path(trim,black,t=>glassP(t,edge),.020,40);
-        if (edge === 0) path(trim,alloy,t=>{const p=glassP(t,edge);p.x+=s*.013;return p;},.0043,42);
+    // Overhanging rear spoiler, including the underside and brake light.
+    function spoiler(x,t) {
+      const p=screenPoint(x,1,false);
+      p.y+=.016*Math.sin(pi*t)-.021*t; p.z-=.208*t*(1-.22*x*x);
+      return p;
+    }
+    surface(roofPanel,piano,30,7,(u,v)=>spoiler(2*u-1,v),true);
+    surface(roofPanel,black,30,5,(u,v)=>screenPoint(2*u-1,.856,false).lerp(spoiler(2*u-1,1),v),false);
+    path(roofPanel,redLens,t=>spoiler(1.05*t-.525,.99),.007);
+    for(const s of [-1,1]) {
+      surface(roofPanel,piano,8,4,(u,v)=>screenPoint(s,.856+.144*u,false).lerp(spoiler(s,u),v));
+      const pane=(t,h,out)=>cabin(s,t,h,out);
+      // Painted rear sail, kick-up in the quarter window, gloss black pillars.
+      const rearEdge=h=>{
+        const z=-1.207-.338*clamp(h/.356)+.204*clamp((h-.356)/.52);
+        return (z-aft(h))/(fore(h)-aft(h));
+      };
+      const frontEdge=h=>.953-.042*Math.pow(h,6);
+      const glassAt=(u,h,out=0)=>pane(mix(rearEdge(h),frontEdge(h),u),h,out);
+      surface(roofPanel,lacquer,12,24,(u,h)=>pane(u*rearEdge(h),h),s<0);
+      surface(roofPanel,piano,12,5,(u,v)=>{
+        const h=.879+.121*v;
+        return pane(u*rearEdge(h),h,.003);
+      },s<0);
+      surface(roofPanel,piano,6,24,(u,h)=>pane(mix(frontEdge(h),1,u),h),s<0);
+      surface(glazing,darkGlass,26,16,(u,v)=>glassAt(u,.035+.838*v),s<0);
+      for(const [a,b] of [[0,.035],[.873,1]]) {
+        surface(roofPanel,piano,38,4,(u,v)=>glassAt(u,mix(a,b,v)),s<0);
       }
-      for(const [a,b] of [[.115,.048],[.51,.579]]){
-        surface(trim,black,3,18,(u,h)=>{
-          const p=glassP(mix(a,b,h)+(u-.5)*(a>.2?.047:.011),h); p.x+=s*.006; return p;
+      for(const t of [0,1]) {
+        path(roofPanel,piano,h=>glassAt(t,h),.014,32);
+        path(roofPanel,black,u=>t?pane(u,t):glassAt(u,t),.008,38);
+      }
+      for(const [z,w] of [[-.19,.057],[-1.031,.019]]) {
+        surface(roofPanel,piano,4,18,(u,h)=>{
+          const target=z+(u*2-1)*w-.058*h;
+          return pane((target-aft(h))/(fore(h)-aft(h)),h,.006);
         },s<0);
       }
-      for (const [fore,tail] of [[.967,.823],[-.255,-.255],[-1.54,-.879]]) {
-        const seam=[
-          sidePoint(s,fore,station(fore,2)+.001,.002),
-          sidePoint(s,mix(fore,tail,.25),.82,.003),
-          sidePoint(s,mix(fore,tail,.72),.59,.003),
-          sidePoint(s,tail,.359,.003)
-        ];
-        if(fore< -1) {
-          seam[2]=sidePoint(s,-.993,.642,.004);
-          seam[3]=sidePoint(s,-.915,.363,.004);
+      // Slim seams are evaluated on the actual door skin.
+      for (const [a,b] of [[.876,.766],[-.19,-.19],[-1.237,-.872]]) {
+        path(trim,seam,t=>{
+          const z=mix(a,b,smooth(t*(a<-1?1.42:1)));
+          const y=mix(shoulder(a),.391-.021*b,t);
+          return sidePoint(s,z,y,.0015);
+        },.0031,46);
+      }
+      for(const z of [-.902,.016]) {
+        const y=belt(z)-.106;
+        path(trim,shadow,t=>sidePoint(s,z+.157*(t-.5),y+.006*t,.002),.014,14);
+        path(trim,lacquer,t=>sidePoint(s,z+.166*(t-.5),y+.006*t+.009,.015),.014,14);
+      }
+      pipe(trim,piano,[point(s*.807,.962,.704),point(s*.848,.976,.677),point(s*.908,1.048,.676)],.024,14,10);
+      const housing=mesh(trim,new T.SphereGeometry(1,28,16),piano);
+      housing.scale.set(.111,.059,.083); housing.position.set(s*.906,1.073,.676);
+      housing.rotation.z=s*.085;
+      const mirror=mesh(trim,new T.SphereGeometry(1,20,10),alloy);
+      mirror.scale.set(.092,.045,.014);mirror.position.set(s*.906,1.076,.602);
+    }
+    // End caps share the windshield and bonnet boundaries vertex for vertex.
+    const topY = (x,isFront) => shoulder(isFront?front:back)+crown(x);
+    function face(x,y,isFront,offset=0) {
+      const z=isFront?front:back, h=topY(x,isFront);
+      const t=clamp((h-y)/(h-base(z)));
+      const width=outer(z,y-crown(x)*(1-t));
+      const curve=1-Math.pow(x,4);
+      const depth=isFront
+        ? (.197+.055*Math.sin(pi*t)-.024*t)*Math.pow(Math.max(0,curve),.56)
+        : (.121+.046*Math.sin(pi*t)-.035*t)*mix(curve,Math.sqrt(Math.max(0,curve)),smooth(t*4));
+      return point(x*width,y,z+(isFront?1:-1)*(depth+offset));
+    }
+    function bonnet(x,t) {
+      const p=screenPoint(x,0,true), q=face(x,topY(x,true),true);
+      const z=mix(p.z,q.z,t), ridge=bell((Math.abs(x)-.72)/.11);
+      const rail=mix(cowl,front,t);
+      return point(x*topWidth(rail),shoulder(rail)+crown(x)+
+        (.019*ridge-.008*sq(x))*Math.sin(pi*t)*(1-Math.pow(x,8)),z);
+    }
+    const hingeY=belt(cowl), hingeZ=cowl;
+    hood.position.set(0,hingeY,hingeZ);
+    function hoodPoint(x,t) {
+      const p=bonnet(x,t);
+      p.y-=hingeY;p.z-=hingeZ;
+      return p;
+    }
+    const cut=t=>.767+.062*t;
+    // The liner and strakes move with the hinge in the engine view.
+    surface(hood,black,30,18,(u,v)=>{
+      const t=.056+.885*v;
+      return hoodPoint((2*u-1)*(cut(t)-.045),t).sub(point(0,.009,0));
+    },true);
+    for(const side of [-1,1]) path(hood,cladding,v=>{
+      return hoodPoint(side*(.32+.24*v),.12+.716*v).sub(point(0,.019,0));
+    },.012);
+    surface(hood,lacquer,44,28,(u,v)=>hoodPoint((2*u-1)*cut(v),v));
+    for(const s of [-1,1]) {
+      path(hood,seam,t=>hoodPoint(s*cut(t),t),.0035,32);
+      surface(shell,lacquer,12,28,(u,v)=>bonnet(s*mix(cut(v),1,u),v),s<0);
+    }
+    path(hood,seam,t=>hoodPoint((2*t-1)*cut(1),1),.003,42);
+
+    // Small raised emblems remain legible at oblique angles without texture assets.
+    const glyphs={
+      V:[[0,1],[.5,0],[1,1]], O:[[.25,0],[0,.18],[0,.8],[.25,1],[.75,1],[1,.8],[1,.18],[.75,0],[.25,0]],
+      L:[[0,1],[0,0],[1,0]], E:[[1,1],[0,1],[0,.5],[.88,.5],[0,.5],[0,0],[1,0]],
+      X:[[0,1],[1,0],[.5,.5],[1,1],[0,0]], 3:[[0,1],[1,1],[.45,.55],[.9,.5],[1,.2],[.8,0],[0,0]]
+    };
+    function letters(parent,mat,word,center,size,spacing,dir) {
+      [...word].forEach((letter,i)=>{
+        const line=glyphs[letter==="0"?"O":letter];
+        for(let j=1;j<line.length;j++){
+          const [a,b]=line[j-1], [c,d]=line[j];
+          const x=center.x+dir*((i-(word.length-1)/2)*spacing+size*(a+c-1)*.5);
+          const y=center.y+size*(b+d-1)*.5;
+          const stroke=box(parent,mat,x,y,center.z,size*(Math.hypot(c-a,d-b)+.12),size*.19,.003);
+          stroke.rotation.z=Math.atan2(d-b,dir*(c-a));
         }
-        pipe(trim,shadow,seam,.0046,28);
+      });
+    }
+    const badgeFace=material(0x0a0b0d,.34,.15);
+    const lettering=material(0xf7f7f5,.32,.19,{emissive:0x727272,emissiveIntensity:.45});
+    for(const isFront of [true,false]) {
+      const parent=isFront?bumper:trim, z=isFront?front:back;
+      const panel=(x,y,d=0)=>face(x,y,isFront,d);
+      surface(isFront?bumper:shell,lacquer,84,24,(u,v)=>{
+        const x=2*u-1;
+        return panel(x,mix(base(z),topY(x,isFront),v));
+      },isFront);
+      function band(mat,x0,x1,low,high,d,steps=48,rows=4) {
+        surface(parent,mat,steps,rows,(u,v)=>{
+          const x=mix(x0,x1,u);
+          return panel(x,mix(low(x),high(x),v),d);
+        },isFront===(x1>x0));
       }
-      path(trim,shadow,t=>sidePoint(s,mix(-.91,.82,t),.354-.011*Math.sin(pi*t),.004),.004,40);
-      for(const z of [-.725,-.081]) {
-        const y=station(z,2)-.090;
-        path(trim,black,t=>sidePoint(s,z+mix(-.074,.074,t),y+.003*t,.007),.0115,12);
-        path(trim,alloy,t=>sidePoint(s,z+mix(-.061,.061,t),y+.005+.003*t,.015),.004,12);
+      const topTrim=x=>isFront ? .492-.155*smooth((Math.abs(x)-.59)/.14)+.03*x*x :
+        .636-.185*smooth((Math.abs(x)-.60)/.19);
+      band(cladding,-1,1,()=>base(z)-.004,topTrim,.006,84,12);
+      for(const s of [-1,1]) {
+        surface(parent,cladding,4,8,(u,v)=>{
+          const y=mix(base(z),topTrim(s),v);
+          const q=sidePoint(s,z,y,.004+.012*Math.sin(pi*v));
+          return q.lerp(panel(s,y,.006),u);
+        });
       }
-      pipe(trim,black,[point(s*.812,.959,.719),point(s*.878,.971,.713),point(s*.944,1.003,.692)],.022,12);
-      const housing=mesh(shell,new T.SphereGeometry(1,24,12),lacquer);
-      housing.scale.set(.101,.05,.077); housing.position.set(s*.948,1.013,.693);
-      const mirror=mesh(trim,new T.SphereGeometry(1,18,10),bright);
-      mirror.scale.set(.083,.038,.009); mirror.position.set(s*.95,1.015,.636);
-    }
-    // Full-width front cover wraps under the headlights. Its inner frame stays on the car.
-    function nose(u,y) {
-      const q=Math.abs(u), t=clamp((y-.22)/.58);
-      const round=Math.pow(1-q*q,.69);
-      return point(u*outer(2.035,y),y,2.035+round*(.186+.037*Math.sin(pi*t)-.093*(1-t)*(1-t)));
-    }
-    function tail(u,y) {
-      const shape=clamp((y-.23)/.64);
-      return point(u*outer(-2.06,y),y,-2.06-Math.pow(1-u*u,.73)*(.139+.024*Math.sin(pi*shape)-.086*(1-shape)*(1-shape)));
-    }
-    const frontTop=u=>deck(u,2.035).y-.011;
-    const rearTop=u=>deck(u,-2.06).y;
-    surface(bumper,lacquer,50,25,(u,v)=>{const x=2*u-1;return nose(x,mix(.251+.028*x*x,frontTop(x),v));},true);
-    // Close the ledge under the bonnet seam across the full width.
-    surface(bumper,lacquer,48,8,(u,v)=>{
-      const x=2*u-1, rear=deck(x,2.033), front=nose(x,frontTop(x));
-      rear.y-=.010;
-      return rear.lerp(front,v);
-    });
-    surface(shell,lacquer,48,24,(u,v)=>{const x=2*u-1;return tail(x,mix(.253+.026*x*x,rearTop(x),v));});
-    for(const front of [false,true]){
-      const f=front?nose:tail, parent=front?bumper:trim, lift=front?.006:-.006;
-      const fascia=(u,y,depth=0)=>{const p=f(u,y);p.z+=lift+depth;return p;};
-      surface(parent,black,52,7,(u,v)=>{
-        const x=2*u-1, q=Math.abs(x);
-        return fascia(x*.976,mix(.269+.018*q*q,.365+.057*Math.pow(q,3),v));
-      },front);
-      path(parent,graphite,t=>fascia((2*t-1)*.95,.276+.017*Math.pow(2*t-1,2),lift),.011,46);
-      if(front) {
-        // Slim headlamps sit inside the front panel and continue into the fenders.
+      band(piano,-1,1,x=>.244+.012*x*x,x=>.303+.016*x*x,.01,84);
+      band(shadow,-.92,.92,x=>.304+.016*x*x,x=>.349+.027*x*x,.011);
+      if(isFront) {
+        band(shadow,-.65,.65,x=>.315+.048*sq(x),x=>.49-.029*sq(x),.013);
+        for(let j=0;j<6;j++) path(parent,black,t=>panel(1.22*t-.61,.333+j*.025,.017),.004,32);
         for(const s of [-1,1]) {
-          surface(bumper,shadow,24,7,(u,v)=>{
-            const x=s*mix(.66+.045*v,.945-.022*v,u);
-            return fascia(x,mix(.38+.021*u,.584+.017*u,v));
-          },s>0);
-          for(let j=0;j<3;j++)path(bumper,graphite,t=>fascia(s*mix(.696,.916,t),.412+.045*j+.018*t,.006),.004,12);
-          const light=(t,h)=>{
-            const x=s*mix(.28,.98,t);
-            const thickness=.017+.058*Math.sin(pi*t*.83);
-            return fascia(x,frontTop(x)-.013-thickness*(1-h),.005);
+          // Black lower return and vertical air curtain meet the pixel headlights.
+          band(piano,0,s*.916,x=>.490+.020*sq(x),x=>.534+.041*sq(x),.008);
+          surface(parent,piano,8,9,(u,v)=>panel(s*mix(.847+.016*v,.93+.012*v,u),.524+.304*v,.010),s>0);
+          const light=(t,h,d=.014)=>{
+            const x=mix(.427,.965,t);
+            const low=.743-.013*t+.004*Math.cos(pi*t);
+            const high=.771+.079*t+.01*sq(t);
+            return panel(s*x,mix(low,high,h),d);
           };
-          surface(bumper,smokedLens,38,5,light,s>0);
-          path(bumper,whiteLED,t=>light(mix(.05,.98,t),.72),.0048,40);
-          for(const lens of [.58,.70,.82]){
-            surface(bumper,alloy,6,4,(u,v)=>light(lens+.067*u,.25+.30*v),s>0);
+          surface(parent,smokedLens,34,8,(u,v)=>light(u,v),s>0);
+          surface(parent,piano,30,4,(u,v)=>light(u,.40*v,.017),s>0);
+          for(let i=0;i<6;i++) {
+            surface(parent,whiteLED,5,3,(u,v)=>{
+              const t=.033+(i+.94*u)*.149;
+              return panel(s*(.427+.538*t),.752+.057*t+.021*v,.021);
+            },s>0);
           }
-          const wrap=(t,h)=>{
-            const z=mix(2.035,1.759,t);
-            return sidePoint(s,z,station(z,2)-.039+.031*h+.009*t,.004);
+          for(let j=0;j<4;j++) {
+            band(whiteLED,s*.888,s*.947,()=>.694+j*.041,()=>.729+j*.041,.022,6,2);
+          }
+          for(let j=0;j<3;j++) band(graphite,s*(.70+.048*j),s*(.739+.048*j),()=>.735,()=>.763,.020,4,2);
+          path(parent,shadow,t=>panel(s*mix(.425,.96,t),.771+.079*t+.01*sq(t),.016),.004,30);
+          surface(parent,smokedLens,16,6,(u,v)=>{
+            const y=mix(.726+.061*u,.86-.016*u,v);
+            const p=panel(s*mix(.958,1,u),y,.014*(1-u));
+            p.x+=s*.004*u;
+            return p;
+          },s>0);
+          const wing=(u,v)=>{
+            const z=mix(front,1.633,u);
+            return sidePoint(s,z,mix(.787+.103*u,.844+.046*u,v)+.002*Math.sin(pi*u),.004);
           };
-          surface(trim,smokedLens,22,4,wrap,s<0);
-          path(trim,whiteLED,t=>wrap(t,.58),.004,22);
+          surface(trim,smokedLens,18,4,wing,s>0);
+          path(trim,black,t=>wing(t,1),.004,20);
         }
-        for(let j=0;j<4;j++)path(bumper,graphite,t=>fascia(mix(-.62,.62,t),.293+j*.021,.006),.0032,42);
+        for (const s of [-1,1]) path(parent,bright,t=>{
+          const q=s*mix(.19,1,t);
+          return panel(.427*q,.677+.118*q,.009);
+        },.006,18);
+        const center=panel(0,.678,.012);
+        const ring=mesh(parent,new T.TorusGeometry(.069,.006,8,48),bright);
+        ring.position.copy(center);
+        const logo=mesh(parent,new T.CircleGeometry(.068,48),badgeFace);
+        logo.position.copy(center);
+        letters(parent,lettering,"VOLVO",center.clone().add(point(0,0,.004)),.013,.019,1);
       } else {
-        const light=(u,v)=>{
-          const x=(2*u-1)*.977;
-          return fascia(x,rearTop(x)-.047+.032*v,-.002);
-        };
-        surface(trim,redLens,54,5,light);
-        path(trim,redLED,t=>light(t,.58),.0048,54);
-        for (const s of [-1,1]) {
-          path(trim,redLED,t=>{const z=mix(-2.06,-1.79,t);return sidePoint(s,z,station(z,2)-.025,.007);},.0047,24);
-          path(trim,redLED,t=>fascia(s*mix(.72,.88,t),.397+.014*t,-.005),.0065,12);
+        // Tailgate surround, segmented C lamps and rear bumper reflectors.
+        const upper=x=>topY(x,false)-.026;
+        const lower=x=>.842-.012*sq(x);
+        band(piano,-.974,.974,x=>upper(x)-.039,upper,.007,72);
+        band(piano,-.974,.974,lower,x=>lower(x)+.027,.009,72);
+        for(const s of [-1,1]) {
+          band(piano,s*.777,s*.975,lower,upper,.011,28,9);
+          band(redLens,s*.842,s*.959,x=>lower(x)+.008,x=>upper(x)-.009,.014,18);
+          for(let j=0;j<8;j++) {
+            band(redLED,s*(j===0 || j===7?.753:.869),s*.944,
+              x=>mix(lower(x)+.018,upper(x)-.028,j/7),
+              x=>mix(lower(x)+.018,upper(x)-.028,j/7)+.015,.019,14,2);
+          }
+          path(parent,seam,t=>panel(s*(.755+.018*t),.719+.128*t,.005),.003);
+          band(redLens,s*.471,s*.692,()=>.585,()=>.606,.014,16);
+          path(parent,redLED,t=>panel(s*(.482+.187*t),.597,.018),.003,18);
         }
-        path(shell,lacquer,t=>{const x=2*t-1;const p=deck(x,-2.033);p.y+=.008;p.z-=.016;return p;},.009,44);
+        path(parent,seam,t=>panel(1.51*t-.755,.714,.005),.003,46);
+        band(black,-.41,.41,()=>.445,()=>.594,.012);
+        band(graphite,-.77,.77,x=>.354-.046*sq(x),x=>.368-.046*sq(x),.016);
+        band(shadow,-.75,.75,x=>.275-.012*sq(x),x=>.353-.046*sq(x),.017);
+        box(parent,graphite,0,.522,-2.115,.534,.133,.017);
+        box(parent,shadow,0,.522,-2.129,.516,.12,.014);
+        letters(parent,lettering,"EX30",point(0,.522,-2.138),.051,.067,-1);
+        letters(parent,bright,"VOLVO",panel(0,.944,.012),.033,.132,-1);
+        letters(parent,graphite,"EX30",panel(.621,.79,.011),.023,.031,-1);
       }
     }
-    // Axial cross sections give the tires a rounded shoulder and the rim a deep barrel.
-    function revolution(parent,mat,profile,steps=60) {
-      return surface(parent,mat,steps,profile.length-1,(t,j)=>{
-        const [x,r]=profile[Math.round(j*(profile.length-1))], a=t*2*pi;
-        return point(x,r*Math.cos(a),r*Math.sin(a));
-      },true);
-    }
-    function spoke(parent,mat,outline,x0,x1) {
-      const shape=new T.Shape();
-      outline.forEach(([z,y],i)=>{ if(i)shape.lineTo(-z,y);else shape.moveTo(-z,y); });
-      shape.closePath();
-      const geom=new T.ExtrudeGeometry(shape,{depth:x1-x0,bevelEnabled:false});
-      geom.rotateY(pi/2);geom.translate(x0,0,0);
-      return mesh(parent,geom,mat);
-    }
-    for(const s of [-1,1]) for(const z of axles) {
-      const wheel=group("Wheel",wheels);
-      wheel.position.set(s*.808,hubY,z); wheel.rotation.y=s>0?0:pi;
-      revolution(wheel,rubber,[[-.118,.247],[-.122,.289],[-.114,.328],[-.095,.348],[-.07,.355],[.067,.355],[.095,.348],[.111,.330],[.121,.300],[.121,.269],[.110,.248]]);
-      for (const x of [-.06,-.02,.022,.062]) revolution(wheel,shadow,[[x-.002,.3554],[x+.002,.3554]],60);
-      revolution(wheel,tread,[[.120,.286],[.122,.29],[.121,.294]]);
-      revolution(wheel,graphite,[[-.104,.238],[-.10,.252],[.102,.253],[.116,.246],[.112,.228],[.097,.225],[-.10,.227]]);
-      revolution(wheel,bright,[[.112,.24],[.117,.244],[.116,.25],[.11,.252]]);
-      cylinderX(wheel,alloy,.040,0,0,.188,.012);
-      revolution(wheel,graphite,[[.047,.157],[.048,.158],[.047,.160]],48);
-      box(wheel,brakeCaliper,.056,.032,.172,.051,.109,.057);
-      for(let i=0;i<10;i++) {
-        const a=Math.floor(i/2)*pi*2/5 + (i%2)*.27;
-        const blade=spoke(wheel,graphite,[[-.024,.059],[.024,.058],[.052,.178],[.043,.233],[.008,.238],[-.012,.15]],.073,.104);
-        blade.rotation.x=a;
-        const face=spoke(wheel,bright,[[-.014,.068],[.005,.063],[.040,.173],[.035,.233],[.016,.235],[.016,.172]],.104,.11);
-        face.rotation.x=a;
-      }
-      cylinderX(wheel,black,.105,0,0,.058,.014,40);
-      cylinderX(wheel,alloy,.115,0,0,.033,.009,36);
-      for(let i=0;i<5;i++) cylinderX(wheel,bright,.116,.045*Math.cos(i*2*pi/5),.045*Math.sin(i*2*pi/5),.006,.007,8);
-    }
+    scope.createEX30Wheels({T,wheels,axles,hubY,group,mesh,surface,box,cylinderX,
+      material,point,black,shadow,bright,alloy,graphite,rubber,tread,brakeCaliper});
     // Seats, steering wheel, instrument binnacle and center display sit behind the glass.
     function cushion(x,y,z,w,h,d,tilt,mat) {
-      const p=mesh(interior,new T.SphereGeometry(1,18,12),mat);
+      // Rounded rectangular cushions and head restraints.
+      const rounded=x=>Math.sign(x)*Math.pow(Math.abs(x),.52);
+      const p=surface(interior,mat,20,12,(u,v)=>{
+        const a=u*2*pi,b=(v-.5)*pi;
+        return point(rounded(Math.cos(a)*Math.cos(b)),rounded(Math.sin(b)),rounded(Math.sin(a)*Math.cos(b)));
+      });
       p.position.set(x,y,z);p.scale.set(w,h,d);p.rotation.x=tilt;
     }
-    box(interior,shadow,0,.470,-.22,1.55,.05,2.21);
+    box(interior,shadow,0,.470,-.275,1.55,.05,2.61);
+    box(interior,upholstery,0,.763,-1.395,1.49,.49,.11);
+    cushion(0,.587,-.78,.636,.079,.208,0,upholstery);
     for(const z of [.18,-.78]) for(const x of [-.39,.39]) {
       cushion(x,.603,z,.232,.09,.254,-.06,upholstery);
       cushion(x,.849,z-.179,.211,.286,.082,-.19,upholstery);
       cushion(x,.863,z-.107,.139,.214,.027,-.19,inlay);
-      cushion(x,1.124,z-.234,.124,.087,.067,-.13,upholstery);
+      cushion(x,1.153,z-.234,.117,.112,.073,-.13,upholstery);
     }
-    cushion(0,.877,.73,.768,.092,.188,0,upholstery);
+    cushion(0,.858,.78,.765,.111,.21,0,upholstery);
+    cushion(0,.878,.587,.762,.035,.05,0,inlay);
     const steer=mesh(interior,new T.TorusGeometry(.125,.012,8,40),black);
-    steer.position.set(-.39,.94,.49);steer.rotation.x=-.24;
-    box(interior,black,-.39,.93,.49,.13,.045,.04);
-    const media=box(interior,screen,0,.994,.608,.268,.151,.013);media.rotation.x=-.17;
+    steer.position.set(.39,.943,.461);steer.rotation.x=.26;
+    box(interior,black,.39,.931,.47,.242,.038,.035);
+    cushion(.39,.928,.46,.071,.055,.087,.26,black);
+    const media=box(interior,screen,0,.932,.527,.17,.228,.018);media.rotation.x=.16;
     box(interior,inlay,0,.685,.025,.188,.127,.485);
     // Battery enclosure and replaceable module banks are visible on the inspection tray.
     box(battery,graphite,0,.218,-.044,1.502,.095,1.93);
@@ -417,15 +516,24 @@
     cylinderX(chassis,graphite,0,.355,1.34,.032,1.57);
     cylinderX(chassis,graphite,0,.355,-1.34,.032,1.57);
     // The inlet is recessed in the left rear quarter, with its own hinged cover.
-    const inletZ = -1.58, inletY = .868;
-    const inletX = outer(inletZ, inletY);
-    box(chargePort, black, inletX + .006, inletY, inletZ, .017, .172, .181);
-    cylinderX(chargePort, graphite, inletX + .018, inletY + .019, inletZ, .060, .022, 32);
-    for (const [dy, dz] of [[.04,0],[.016,.028],[.016,-.028],[-.015,.02],[-.015,-.02]]) {
-      cylinderX(chargePort, black, inletX + .031, inletY + dy, inletZ + dz, .009, .006, 12);
+    const inletZ=-1.565, inletY=.883;
+    const inletX=outer(inletZ,inletY);
+    const coverPoint=(u,v,d)=>{
+      const y=.077*(2*v-1);
+      const rounded=.026-Math.sqrt(.026**2-sq(clamp((Math.abs(y)-.051)/.026)*.026));
+      return sidePoint(1,inletZ+(.091-rounded)*(2*u-1),inletY+y,d);
+    };
+    chargeDoor.position.copy(coverPoint(0,.5,.006));
+    surface(chargeDoor,lacquer,10,22,(u,v)=>coverPoint(u,v,.006).sub(chargeDoor.position));
+    for(const end of [0,1]) {
+      path(chargeDoor,seam,t=>coverPoint(end,t,.006).sub(chargeDoor.position),.003,28);
+      path(chargeDoor,seam,t=>coverPoint(t,end,.006).sub(chargeDoor.position),.003,12);
     }
-    chargeDoor.position.set(inletX + .03, inletY, inletZ - .093);
-    box(chargeDoor, lacquer, .005, 0, .093, .016, .158, .176);
+    surface(chargePort,black,10,22,(u,v)=>coverPoint(u,v,.003));
+    cylinderX(chargePort,graphite,inletX+.016,inletY,inletZ,.06,.028,32);
+    for (const [dy,dz] of [[.04,0],[.016,.028],[.016,-.028],[-.015,.02],[-.015,-.02]]) {
+      cylinderX(chargePort,black,inletX+.031,inletY+dy,inletZ+dz,.009,.006,12);
+    }
 
     // Bake stationary pieces into one draw call per material per movable assembly.
     // Keep the pivot groups and annotation anchors in their original coordinate systems.
@@ -462,7 +570,7 @@
       [motor,"motor"],[bay,"motor"],[battery,"battery"],[modules,"battery"],
       [chassis,"body"],[chargeDoor,"charge"],[chargePort,"charge"]]) batch(g,part);
     battery.add(modules);
-    const fadeGroups=[shell,trim,roofPanel,sills,glazing,interior,wheels,hood,bumper];
+    const fadeGroups=[shell,trim,roofPanel,sills,glazing,interior,wheels,hood,bumper,chargeDoor,chargePort];
     const fades=new Map();
     for(const g of fadeGroups) {
       const entries=[];
@@ -487,12 +595,13 @@
       const cabinView=clamp(view.cabin);
       hood.rotation.x=-1.035*h;
       chargeDoor.rotation.y=1.36*clamp(view.charge);
+      chargePort.visible=chargeDoor.rotation.y>.20;
       const reveal=Math.max(b,c);
       fade(shell,reveal,.12);fade(trim,reveal,.075);fade(sills,reveal,.10);
       fade(roofPanel,Math.max(reveal,cabinView),.045);
       fade(glazing,Math.max(reveal,cabinView),.055);
       fade(interior,reveal,.032);fade(wheels,reveal,.23);fade(hood,reveal*(1-h),.12);
-      fade(bumper,reveal,.10);
+      fade(bumper,reveal,.10);fade(chargeDoor,reveal,.11);fade(chargePort,reveal,.12);
       root.updateMatrixWorld(true);
     }
     function paint(hex) {
