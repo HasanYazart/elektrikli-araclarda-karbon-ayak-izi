@@ -42,6 +42,7 @@
       params.set(key, String(result.inputs[key]));
     }
     document.querySelector(".detail-link").href = "ayrintili-hesap.html?" + params;
+    get("production-part-link").href = "uretim.html?part=" + encodeURIComponent(selected);
   }
 
   function updateOverview() {
