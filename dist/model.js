@@ -2,6 +2,7 @@
   "use strict";
 
   const grids = {
+    tr2024: { label: "Türkiye dağıtım · 2024", factor: 462, note: "462 g CO₂e/kWh · ETKB dağıtım hattı tüketim noktası (10.12.2026 yayını)" },
     tr2023: { label: "Türkiye dağıtım · 2023", factor: 469, note: "469 g CO₂e/kWh · ETKB dağıtım hattı tüketim noktası" },
     tr2022: { label: "Türkiye dağıtım · 2022", factor: 478, note: "478 g CO₂e/kWh · ETKB dağıtım hattı tüketim noktası" },
     low: { label: "Düşük karbon · örnek", factor: 250, note: "250 g CO₂e/kWh · Varsayımsal elektrik karışımı" },

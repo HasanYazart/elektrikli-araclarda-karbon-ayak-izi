@@ -197,7 +197,7 @@
     setText("petrol-total", `${number(data.petrolTotal, 2, 2)} t CO₂e`);
 
     let scopeNote = "Yakıt ve elektrik tedarik sınırları eşleştiğinde iki araç doğrudan karşılaştırılabilir.";
-    if (inputs.grid === "tr2023" || inputs.grid === "tr2022") {
+    if (inputs.grid.startsWith("tr")) {
       scopeNote = "Türkiye dağıtım faktörü tüketim noktasını, benzinli girdi ise kuyudan tekerleğe (WTW) yakıt zincirini temsil eder. Bu karşılaştırma senaryoya özgüdür.";
     } else if (inputs.grid === "sample") {
       scopeNote = "Bu senaryoda 500 g CO₂e/kWh, tüm elektrik tedarik zinciri için rapordaki varsayımsal WTW değeridir.";
@@ -214,6 +214,7 @@
     const scenarios = [
       ["Düşük yoğunluk (örnek)", 100],
       ["Düşük karbon (örnek)", 250],
+      ["Türkiye dağıtım (2024)", 462],
       ["Türkiye dağıtım (2023)", 469],
       ["Yoğun karbon (örnek)", 750],
     ];

@@ -63,10 +63,10 @@
 </details>`;
 
   const sources = [
-    { id: "etkb", topic: "Şebeke ve yakıt", year: 2025, place: "Türkiye", type: "Resmî veri", title: "ETKB · Elektrik üretimi ve tüketim noktası faktörleri",
-      finding: "2023 için üretim 434, iletim tüketim noktası 436, dağıtım tüketim noktası 469 g CO₂e/kWh. 2022 dağıtım faktörü 478 g CO₂e/kWh.",
-      scope: "Faktörün kapsamı sayaç bağlantısına göre seçilir. 2023 yıllık ortalaması, herhangi bir 2027 saati veya geleceğe ait tahmin değildir.",
-      url: "https://www.enerji.gov.tr/evced-cevre-ve-iklim-elektrik-uretim-tuketim-emisyon-faktorleri" },
+    { id: "etkb", topic: "Şebeke ve yakıt", year: 2026, place: "Türkiye", type: "Resmî veri", title: "ETKB · Elektrik üretimi ve tüketim noktası faktörleri",
+      finding: "2024 için üretim 427, iletim tüketim noktası 433, dağıtım tüketim noktası 462 g CO₂e/kWh. 2023 dağıtım faktörü 469, 2022 dağıtım faktörü 478 g CO₂e/kWh.",
+      scope: "Faktörün kapsamı sayaç bağlantısına göre seçilir. Yıllık ortalamalar saatlik veri veya geleceğe ait tahmin değildir.",
+      url: "https://duyuru.enerji.gov.tr/evced-cevre-ve-iklim-elektrik-uretim-tuketim-emisyon-faktorleri" },
     { id: "ozdemir", topic: "Türkiye araştırmaları", year: 2020, place: "İstanbul", type: "Hakemli makale", title: "Özdemir, Koç ve Sümer · İstanbul’da WTW karşılaştırması",
       finding: "Elektrikli araç 73,9, içten yanmalı araç 183,4 g CO₂e/km. Araçlar, İstanbul trafik verisinden geliştirilen bir çevrimle dinamometrede karşılaştırıldı.",
       scope: "Enerji tedariki ve sürüş. Sonuç test edilen araç ve çevrime aittir.", url: "https://research.hacettepe.edu.tr/en/publications/comparative-study-on-well-to-wheels-emissions-between-fully-elect-3/",

@@ -23,6 +23,8 @@
   };
 
   function validate(p) {
+    if (![0, 1, false, true, undefined].includes(p.replacement)) return { key: "replacement", message: "Batarya yenileme seçimi geçersiz." };
+    if (![0, 1, false, true, undefined].includes(p.gridMode)) return { key: "gridMode", message: "Şebeke senaryosu geçersiz." };
     for (const [key, [min, max]] of Object.entries(limits)) {
       if (key === "removedSoc" || key === "replacementFactor") {
         if (!p.replacement) continue;
@@ -117,8 +119,7 @@
     };
   }
 
-  const scenarioFields = ["materials", "assembly", "nominal", "usable", "batteryFactor",
-    "deliveryKm", "consumption", "firstGrid", "efficiency", "firstEfficiency", "grid", "maintenance", "endProcessing"];
+  const scenarioFields = Object.keys(defaults);
   const api = { defaults, limits, scenarioFields, validate, calculate };
   if (typeof module === "object" && module.exports) module.exports = api;
   else root.CycleModel = api;

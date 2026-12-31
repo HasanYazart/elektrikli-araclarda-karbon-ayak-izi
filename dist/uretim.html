@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#fafaf7">
+  <meta name="description" content="Bir elektrikli aracın malzemeleri, parça üretimi, fabrika montajı, teslimatı ve şarjı için karbon ayak izi hesabı.">
+  <title>Üretim ve şarj simülatörü · Karbon Döngüsü</title>
+  <link rel="stylesheet" href="studio.css">
+  <link rel="stylesheet" href="production.css">
+  <script src="cycle-model.js" defer></script>
+  <script src="production-data.js" defer></script>
+  <script src="production-model.js" defer></script>
+  <script src="vendor/three/three.min.js" defer></script>
+  <script src="ex30-wheels.js" defer></script>
+  <script src="car-mesh.js" defer></script>
+  <script src="car-viewer.js" defer></script>
+  <script src="production.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#production-main">Hesaba geç</a>
+  <header class="mast"><div class="wrap mast-inner">
+    <a class="brand" href="index.html"><i class="loop" aria-hidden="true"></i>Karbon Döngüsü</a>
+    <nav aria-label="Ana menü"><a href="index.html">Simülatör</a><a href="uretim.html" aria-current="page">Üretim ve şarj</a><a href="laboratuvar.html">Karşılaştırma</a><a href="#uretim-kaynaklar">Kaynaklar</a></nav>
+  </div></header>
+  <main class="wrap production-main" id="production-main">
+    <section class="intro production-intro">
+      <div><p class="prod-eyebrow">Elektrikli araç yaşam döngüsü</p><h1>Bir aracın <em>karbon yolculuğu.</em></h1><p>Malzemelerin çıkarılmasından ilk şarja, değişen üretim ve kullanım kararlarının etkisini hesapla.</p></div>
+      <div class="profile-card"><label for="profile">Araç profili</label><select id="profile"></select><p id="profile-note"></p><div id="profile-sources" class="inline-sources"></div><button id="prod-reset" type="button" class="prod-secondary">Senaryoyu sıfırla</button></div>
+    </section>
+    <noscript><p>Bu hesaplayıcı JavaScript gerektirir.</p></noscript>
+    <section class="prod-summary" aria-label="Karbon hesabı özeti">
+      <div><span>Fabrika çıkışına kadar</span><strong id="sum-production">—</strong><small>Hammadde, parçalar, batarya, montaj</small></div>
+      <div><span>İlk şarj öncesi</span><strong id="sum-delivery">—</strong><small>Üretim ve teslimat</small></div>
+      <div><span>İlk şarj dahil</span><strong id="sum-ready">—</strong><small>Yola çıkmaya hazır araç</small></div>
+      <div class="total-card"><span>Tam yaşam döngüsü</span><strong id="sum-lifetime">—</strong><small id="sum-distance">Ömür boyu</small></div>
+    </section>
+    <section class="production-workbench" aria-label="Aracın bileşenleri ve üretim sonucu">
+      <div class="production-vehicle">
+        <div class="production-viewer-head"><div><h2>3B araç envanteri</h2><p id="model-caption">EX30 biçimli temsili geometrik model</p></div><button class="prod-secondary" id="prod-cutaway" type="button" aria-pressed="false">İç yapıyı göster</button></div>
+        <div class="production-canvas"><canvas id="production-canvas" tabindex="0" aria-label="Döndürülebilir elektrikli araç. Parçaya tıklayarak üretim envanterini seç."></canvas><p id="production-fallback" hidden>3B görüntü açılamadı. Parça düğmeleriyle aynı envanter hesaplarını inceleyebilirsin.</p></div>
+        <div class="production-viewer-tools"><span>Aracı sürükle veya parçasına dokun</span><div><button class="prod-secondary" id="prod-zoom-out" type="button" aria-label="Uzaklaştır">−</button><button class="prod-secondary" id="prod-zoom-in" type="button" aria-label="Yakınlaştır">+</button><button class="prod-secondary" id="prod-home" type="button">İlk açı</button></div></div>
+        <div class="part-strip" id="prod-parts" role="group" aria-label="Üretim envanterinde parça seç"></div>
+      </div>
+      <aside class="production-readout"><span class="prod-eyebrow">Seçili bileşen</span><h2 id="selected-name">Tüm araç</h2><strong id="selected-carbon" class="big-value">—</strong><p id="selected-description"></p><div class="mini-metrics" id="selected-metrics"></div><div class="part-distribution" id="part-distribution" aria-label="Parça üretimi emisyon dağılımı"></div><a id="jump-component" href="#stages" class="prod-primary">Parça hesabını düzenle</a></aside>
+    </section>
+    <section class="prod-stages" id="stages" aria-labelledby="stages-title">
+      <header class="prod-section-header"><div><h2 id="stages-title">Beş aşamada yaşam döngüsü</h2><p>Bir aşama seç, girdilerini değiştir ve anlık emisyonu gör.</p></div><button type="button" id="prod-export" class="prod-secondary">CSV indir</button></header>
+      <div id="stage-buttons" class="stage-buttons" role="group" aria-label="Yaşam döngüsü aşaması"></div>
+      <p id="prod-error" class="prod-error" role="alert" hidden></p>
+      <section id="stage-panel" class="prod-stage-panel" aria-labelledby="stage-name">
+        <div class="stage-visual" id="stage-visual" data-stage="raw">
+          <div class="visual-art" aria-hidden="true"><div class="visual-track"><div class="visual-object"></div><div class="visual-object"></div><div class="visual-object"></div></div><div class="visual-beam"></div></div>
+          <div class="stage-visual-text"><span class="prod-eyebrow" id="stage-kicker"></span><h3 id="stage-name"></h3><strong id="stage-carbon" class="big-value"></strong><p id="stage-description"></p><div id="stage-sources" class="inline-sources"></div></div>
+        </div>
+        <div class="stage-editor" id="stage-editor"></div>
+      </section>
+      <p class="prod-scope" id="scope-note">Birimler kg CO₂e ve t CO₂e. Tedarikçi malzeme verileri, fabrika enerjisi ve profilde bulunmayan teknik özellikler düzenlenebilir senaryo girdileridir.</p>
+    </section>
+    <section class="prod-results" aria-labelledby="results-title">
+      <header class="prod-section-header"><div><h2 id="results-title">Emisyon dökümü</h2><p>Beş ana aşama, bakım ve ömür sonu ayrı kalemler halinde hesaplanır.</p></div><a class="prod-secondary" id="open-detail" href="ayrintili-hesap.html">Ayrıntılı yolculuk hesabı →</a></header>
+      <div class="results-grid"><div class="prod-result-panel"><div id="life-distribution"></div><div class="result-foot"><span>Ömür boyu yoğunluk</span><strong id="intensity">—</strong></div></div><div class="prod-result-panel"><h3>Üretici verisiyle karşılaştırma</h3><div id="benchmark"></div></div></div>
+    </section>
+    <section class="prod-results" aria-labelledby="catalog-title"><header class="prod-section-header"><div><h2 id="catalog-title">Araç profillerini karşılaştır</h2><p>Araçların başlangıç envanterleri aynı seçili şarj, fabrika elektriği ve teslimat koşullarında hesaplanır.</p></div></header><div class="prod-result-panel" id="catalog-comparison"></div></section>
+    <details class="method production-method" id="uretim-kaynaklar"><summary>Hesap yöntemi ve kaynaklar <span aria-hidden="true">+</span></summary><div class="method-content">
+      <p><strong>Sistem sınırı.</strong> Parça malzemeleri ve tedarikçi işlem enerjisi, batarya üretimi ve nihai fabrika montajı üretim toplamına girer. Teslimat, ilk dolum, rutin şarj, bakım ve ömür sonu ayrı hesaplanır. Üretici envanterleri ve varsayımlar farklı sistem sınırlarına sahip olabilir.</p>
+      <p><strong>Malzeme.</strong> Kütle × [birincil faktör × birincil oran + ikincil faktör × geri dönüştürülmüş oran]. Varsayımsal kütleler araç profilinin paket dışı kütlesine ölçeklenir. Çelik için üretim rotası, birincil alüminyum için küresel endüstri faktörleri kaynaklı vekil değerlerdir. Diğer faktörler düzenlenebilir eğitim girdileridir; seçili tedarikçinin EPD veya eş kapsamlı LCA verisiyle değiştirilmelidir. Malzeme faktörleri nihai parça işleme enerjisini ayrıca içermez.</p>
+      <p><strong>Batarya.</strong> Nominal kapasite ile kg CO₂e/kWh başına üretim faktörü çarpılır. Envanter yönteminde hammadde ve rafinasyon ilk aşamaya; hücre elektriği, diğer hücre işlemleri ve paketleme ikinci aşamaya yazılır. Rapor faktörü seçilirse tamamı parça üretiminde tek kalem olur. Paket kütlesi gövde malzemelerine eklenmez.</p>
+      <p><strong>Fabrika.</strong> Nihai montaj işlemlerinin elektriği, ısı enerjisi ve doğrudan proses emisyonları toplanır. Parça tedarikçisinin elektriği ve batarya üretimi bu toplamın dışındadır.</p>
+      <p><strong>Şarj.</strong> Kullanılabilir batarya kapasitesi × doluluk farkı ÷ şarj verimi = sayaç enerjisi. Sayaç enerjisi × elektrik faktörü = emisyon. Ortalama güçle süre tahmini yapılır; gerçek DC gücü doluluk ve sıcaklığa göre değişir. Sayaç bazlı yayınlanmış WLTP tüketimi net batarya enerjisine çevirmek için düzenlenebilir referans verim kullanılır. Örnek tek şarj hesabı ömür toplamına ikinci kez eklenmez.</p>
+      <p><strong>Veri kapsamı.</strong> ETKB 2024 dağıtım faktörü yıllık tüketim noktası ortalamasıdır. Almanya ve Birleşik Krallık seçeneklerinin kaynak ve sınırları seçim sırasında gösterilir. Güneş, düşük karbonlu ve yoğun karbonlu seçenekler varsayımsal senaryolardır. Araç profillerindeki EX30 teknik değerleri ve Togg/Polestar teknik verileri üreticilerin yayınlarından alınmıştır; hesaplanan diğer envanterler ve toplamlar eğitim tahminidir.</p>
+      <ul id="all-prod-sources"></ul>
+    </div></details>
+  </main>
+  <footer class="wrap footer"><a class="brand" href="index.html"><i class="loop" aria-hidden="true"></i>Karbon Döngüsü</a><a href="laboratuvar.html">Araçları karşılaştır ↗</a></footer>
+</body>
+</html>
